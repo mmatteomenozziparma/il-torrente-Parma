@@ -1,0 +1,47 @@
+[
+ {
+  "wp": 2204466,
+  "name": "AISS",
+  "slug": "aiss"
+ },
+ {
+  "wp": 6775592,
+  "name": "Fidenza",
+  "slug": "fidenza"
+ },
+ {
+  "wp": 106411,
+  "name": "Fiere",
+  "slug": "fiere"
+ },
+ {
+  "wp": 11577,
+  "name": "Formazione",
+  "slug": "formazione"
+ },
+ {
+  "wp": 1058870,
+  "name": "Movida",
+  "slug": "movida"
+ },
+ {
+  "wp": 263295,
+  "name": "Parma",
+  "slug": "parma"
+ },
+ {
+  "wp": 12118365,
+  "name": "ReggioEmilia",
+  "slug": "reggioemilia"
+ },
+ {
+  "wp": 650682958,
+  "name": "SicurezzaUrbana",
+  "slug": "sicurezzaurbana"
+ },
+ {
+  "wp": 792823082,
+  "name": "StreetTutor",
+  "slug": "streettutor"
+ }
+]

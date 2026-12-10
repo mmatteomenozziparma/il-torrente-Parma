@@ -1,0 +1,25 @@
+id: torrente_tags
+label: 'Hashtag'
+migration_group: torrente
+source:
+  urls:
+    - 'private://torrente/taxonomy_term--tags.json'
+  ids:
+    id: { type: string }
+  fields:
+    - { name: id, selector: id }
+    - { name: name, selector: attributes/name }
+    - { name: description, selector: attributes/description/value }
+    - { name: weight, selector: attributes/weight }
+    - { name: alias, selector: attributes/path/alias }
+process:
+  uuid: id
+  name: name
+  description/value: description
+  description/format: { plugin: default_value, default_value: plain_text }
+  weight: weight
+  path/alias: alias
+  path/pathauto: { plugin: default_value, default_value: 0 }
+destination:
+  plugin: 'entity:taxonomy_term'
+  default_bundle: tags

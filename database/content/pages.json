@@ -1,0 +1,5 @@
+[
+ {"slug": "chi-siamo", "path": "/giornale/chi-siamo", "title": "Chi siamo – Redazione", "summary": "Chi cura Il Torrente, chi è responsabile dei contenuti e come chiedere una rettifica.", "wp": 21},
+ {"slug": "privacy-policy", "path": "/privacy-policy", "title": "Privacy Policy", "summary": "Quali dati personali raccogliamo, perché e quali diritti hai.", "wp": 404},
+ {"slug": "cookie-policy", "path": "/cookie-policy", "title": "Cookie Policy", "summary": "Quali cookie usa il sito, chi li imposta e come gestirli.", "wp": 406}
+]
