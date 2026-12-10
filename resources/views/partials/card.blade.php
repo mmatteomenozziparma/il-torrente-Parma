@@ -1,4 +1,4 @@
-<article class="card {{ $variant ?? '' }}">
+<article class="card {{ $variant ?? '' }}" lang="{{ $article->displayLangcode() }}">
     @unless($noImage ?? false)
         @include('partials.thumb', ['article' => $article])
     @endunless

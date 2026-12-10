@@ -4,6 +4,7 @@
 # produzione con chiave nuova e un utente admin con password casuale.
 #
 # Uso:  scripts/build-ftp.sh https://sandbox.example.it [cartella-output]
+#       DEEPL_API_KEY=xxx:fx scripts/build-ftp.sh …   → zip con i contenuti già tradotti
 # Esce: <output>/il-torrente-parma-ftp.zip  +  <output>/CREDENZIALI-ADMIN.txt
 #       (le credenziali NON sono nello zip e non vanno mai committate)
 set -euo pipefail
@@ -74,6 +75,9 @@ MAIL_FROM_NAME="Il Torrente"
 TORRENTE_EMAIL_LOGIN=true
 TORRENTE_REQUIRE_VERIFIED_EMAIL=false
 
+# Traduzione automatica di articoli e pagine nelle lingue del menu (chiave DeepL API Free).
+DEEPL_API_KEY=${DEEPL_API_KEY:-}
+
 ADMIN_REQUIRE_2FA=true
 TORRENTE_EXTRA_IMG_HOSTS=
 
@@ -100,6 +104,11 @@ touch "$APP/database/database.sqlite"
 
 PASSWORD="$(php -r 'echo rtrim(strtr(base64_encode(random_bytes(15)), "+/", "xy"), "=");')-Aa1!"
 (cd "$APP" && TORRENTE_ADMIN_PASSWORD="$PASSWORD" php artisan torrente:create-admin "$ADMIN_EMAIL" -q)
+
+if [[ -n "${DEEPL_API_KEY:-}" ]]; then
+  echo "→ Traduco i contenuti con DeepL"
+  (cd "$APP" && php artisan torrente:translate --no-interaction) || echo "  (alcune traduzioni non sono riuscite: verranno fatte alla prima visita)"
+fi
 
 echo "→ Pulisco cache e log"
 (cd "$APP" && php artisan optimize:clear -q)

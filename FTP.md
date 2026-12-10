@@ -129,6 +129,32 @@ Email e password dell'amministratore sono nel file
    1Password…). Salva i codici di recupero.
 3. Dal profilo cambia la password e, se vuoi, l'email.
 
+## Traduzione automatica nelle lingue del menu
+
+Il menu "Lingua / Language" traduce già l'interfaccia: menu, pulsanti e
+messaggi. Per tradurre anche **articoli e pagine** serve una chiave
+**DeepL API Free**, gratuita fino a 500.000 caratteri al mese. Tutto il
+giornale di oggi in 7 lingue ne usa circa 400.000; poi servono solo le
+notizie nuove.
+
+1. Registrati su https://www.deepl.com/pro-api e scegli **DeepL API Free**.
+   Chiede una carta solo per verifica, non addebita nulla.
+2. Copia la chiave dalla pagina dell'account (finisce con `:fx`).
+3. Nel `.env` scrivi `DEEPL_API_KEY=la-tua-chiave` e ricarica il file via FTP.
+
+Da quel momento:
+- ogni articolo o pagina salvato in redazione viene tradotto subito in tutte
+  le lingue;
+- i contenuti ancora senza traduzione si traducono da soli alla prima visita
+  in quella lingua;
+- in redazione, in **Articoli** e **Pagine**, il pulsante **Traduci i
+  contenuti mancanti** traduce tutto l'archivio a blocchi.
+
+Le traduzioni compaiono con la nota "Traduzione automatica" e restano salvate
+nel database. Nomi come Lavagetto, Street Tutor e Oltretorrente non vengono
+tradotti. Finché la chiave non c'è, chi sceglie un'altra lingua vede i testi
+in italiano con un avviso.
+
 ## Accesso dei lettori per commentare
 
 Nel pacchetto l'accesso con **email e password** è già attivo. I pulsanti

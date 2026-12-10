@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Node;
 use App\Models\Term;
+use App\Support\Translation\Localizer;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\View\View;
 
@@ -14,9 +15,9 @@ class HomeController extends Controller
         return view('landing');
     }
 
-    public function newspaper(): View
+    public function newspaper(Localizer $localizer): View
     {
-        $base = fn (): Builder => Node::articles()->published()->latestFirst()->with(['image', 'categories']);
+        $base = fn (): Builder => Node::articles()->published()->localized()->latestFirst()->with(['image', 'categories']);
 
         $hero = $base()->where('promote', true)->take(5)->get();
         $latest = $base()->whereNotIn('id', $hero->pluck('id'))->take(8)->get();
@@ -29,12 +30,17 @@ class HomeController extends Controller
             ];
         }
 
+        $breaking = $base()->take(6)->get();
+        $videos = $base()->whereNotNull('video_url')->take(4)->get();
+        // In apertura si traducono subito le notizie mancanti; le altre restano in italiano finché non ci sono.
+        $localizer->ensure($hero->concat($latest));
+
         return view('newspaper.home', [
             'hero' => $hero,
             'latest' => $latest,
-            'breaking' => $base()->take(6)->get(),
+            'breaking' => $breaking,
             'sections' => $sections,
-            'videos' => $base()->whereNotNull('video_url')->take(4)->get(),
+            'videos' => $videos,
             'tags' => Term::tags()->get(),
         ]);
     }

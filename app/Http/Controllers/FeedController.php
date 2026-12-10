@@ -18,7 +18,7 @@ class FeedController extends Controller
 
     public function sitemap(): Response
     {
-        $nodes = Node::published()->latestFirst()->get();
+        $nodes = Node::originals()->published()->latestFirst()->get();
         $terms = Term::all();
 
         return response()->view('feeds.sitemap', compact('nodes', 'terms'))

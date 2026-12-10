@@ -2,6 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\Media;
+use App\Models\Node;
+use App\Models\Term;
 use App\Models\User;
 use Database\Seeders\ContentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -16,7 +19,10 @@ class AdminPanelTest extends TestCase
         $this->seed(ContentSeeder::class);
         $editor = $this->withTwoFactor(User::factory()->editor()->create());
 
-        foreach (['/admin', '/admin/articoli', '/admin/articoli/create', '/admin/pagine', '/admin/tassonomie', '/admin/media', '/admin/commenti'] as $url) {
+        $this->seed(ContentSeeder::class);
+        config(['torrente.deepl.key' => 'k:fx']);
+        $id = Node::articles()->value('id');
+        foreach (['/admin', '/admin/articoli', '/admin/articoli/create', "/admin/articoli/{$id}/edit", '/admin/pagine/'.Node::pages()->value('id').'/edit', '/admin/tassonomie/'.Term::value('id').'/edit', '/admin/media/'.Media::value('id').'/edit', '/admin/pagine', '/admin/tassonomie', '/admin/media', '/admin/commenti'] as $url) {
             $r = $this->actingAs($editor)->get($url);
             $this->assertSame(200, $r->status(), $url.' -> '.$r->headers->get('Location'));
         }

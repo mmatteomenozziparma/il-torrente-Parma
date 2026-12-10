@@ -34,6 +34,22 @@ return [
         'disqus' => 'Disqus',
     ],
 
+    /*
+     * Traduzione automatica dei contenuti con DeepL (https://www.deepl.com/pro-api, il piano
+     * Free basta: 500.000 caratteri al mese). Con la chiave, ogni articolo salvato in redazione
+     * viene tradotto in tutte le lingue e quelli senza traduzione si traducono alla prima visita.
+     */
+    'deepl' => [
+        'key' => env('DEEPL_API_KEY'),
+        'timeout' => (int) env('DEEPL_TIMEOUT', 20),
+        // Quante traduzioni mancanti fare al massimo in una sola pagina di elenco.
+        'per_request' => (int) env('DEEPL_PER_REQUEST', 3),
+        // Nomi propri, luoghi e sigle da lasciare in originale.
+        'keep' => ['Il Torrente', 'Street Tutor', 'Street Tutors', 'street tutor', 'Lavagetto', 'Francesco Lavagetto', 'AISS',
+            'Oltretorrente', 'Consorzio Mr. Wolf', 'Confesercenti', 'Fratelli d’Italia', 'Roggero', 'Serena Brandini', 'Alfonso Fedi',
+            'Piazza Ghiaia', 'piazza Ghiaia', 'via Mazzini', 'via Verdi', 'via Cavour', 'via Vicedomini', 'Imola Corre', 'Felino', 'Fidenza'],
+    ],
+
     /* Registrazione e accesso dei lettori con email e password. */
     'email_login' => env('TORRENTE_EMAIL_LOGIN', true),
 

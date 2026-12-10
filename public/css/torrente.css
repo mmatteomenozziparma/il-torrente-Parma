@@ -208,3 +208,6 @@ a:hover { color: var(--red); }
   .card--row .card__summary { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Avviso traduzione */
+.translation-note { font-size: .9rem; color: var(--muted); background: var(--soft, #f3f5f8); border-radius: var(--radius); padding: 8px 12px; margin: 12px 0 0; }
