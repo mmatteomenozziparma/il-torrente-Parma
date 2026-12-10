@@ -116,5 +116,50 @@ class ContentSeeder extends Seeder
                 );
             }
         });
+
+        $this->importTranslations($dir);
+    }
+
+    /**
+     * Traduzioni già pronte in database/content/translations/<lingua>.html: una <section> per
+     * contenuto (id "a-<slug>" per gli articoli, "p-<slug>" per le pagine) con titolo, sommario e testo.
+     * Vengono salvate come traduzioni automatiche dell'originale (stile Drupal content translation).
+     */
+    private function importTranslations(string $dir): void
+    {
+        foreach (glob("$dir/translations/*.html") ?: [] as $file) {
+            $locale = basename($file, '.html');
+            if ($locale === 'it' || ! array_key_exists($locale, config('torrente.locales'))) {
+                continue;
+            }
+            preg_match_all('~<section id="([ap])-([a-z0-9-]+)">\s*<h1>(.*?)</h1>\s*<p class="summary">(.*?)</p>\s*<div class="body">(.*?)</div>\s*</section>~s',
+                (string) file_get_contents($file), $sections, PREG_SET_ORDER);
+
+            foreach ($sections as [, $kind, $slug, $title, $summary, $body]) {
+                $source = Node::query()->originals()->where('type', $kind === 'a' ? Node::TYPE_ARTICLE : Node::TYPE_PAGE)
+                    ->where('slug', $slug)->first();
+                if (! $source) {
+                    continue;
+                }
+                $translation = Node::firstOrNew(['translation_of' => $source->id, 'langcode' => $locale]);
+                // Una traduzione corretta a mano in redazione non viene sovrascritta.
+                if ($translation->exists && $translation->translated_by === null) {
+                    continue;
+                }
+                $translation->forceFill([
+                    'type' => $source->type,
+                    'slug' => $source->slug,
+                    'title' => html_entity_decode(strip_tags($title), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+                    'summary' => html_entity_decode(strip_tags($summary), ENT_QUOTES | ENT_HTML5, 'UTF-8') ?: null,
+                    'body' => trim($body),
+                    'body_format' => 'basic_html',
+                    'status' => $source->status,
+                    'comment_status' => 'closed',
+                    'published_at' => $source->published_at,
+                    'translated_by' => 'machine',
+                    'source_hash' => $source->sourceHash(),
+                ])->save();
+            }
+        }
     }
 }

@@ -82,7 +82,11 @@ class Node extends Model
             return null;
         }
 
-        return $this->getRelation('translations')->first(fn (self $t) => $t->langcode === $locale && $t->status);
+        // Una traduzione automatica fatta su una versione precedente dell'originale non
+        // si mostra più: meglio il testo italiano aggiornato (tradotto dal browser).
+        // Le traduzioni fatte a mano (translated_by vuoto) restano valide.
+        return $this->getRelation('translations')->first(fn (self $t) => $t->langcode === $locale && $t->status
+            && ($t->translated_by === null || $t->source_hash === $this->sourceHash()));
     }
 
     /** Lingua in cui il contenuto viene mostrato adesso (quella dell'originale se manca la traduzione). */

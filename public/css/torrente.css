@@ -16,8 +16,8 @@ a:hover { color: var(--red); }
 .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 20px; }
 .main { padding-top: 28px; padding-bottom: 48px; }
 .visually-hidden, .hp { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.skip-link { position: absolute; left: -999px; top: 0; background: var(--yellow); color: var(--navy); padding: 8px 12px; z-index: 10; }
-.skip-link:focus { left: 8px; }
+.skip-link { position: absolute; inset-inline-start: 8px; top: 0; transform: translateY(-200%); background: var(--yellow); color: var(--navy); padding: 8px 12px; z-index: 10; }
+.skip-link:focus { transform: none; }
 .small { font-size: .85rem; }
 .muted { color: var(--muted); }
 .inline { display: inline; }
