@@ -61,16 +61,36 @@ QUEUE_CONNECTION=sync
 FILESYSTEM_DISK=local
 PUBLIC_DISK_IN_WEBROOT=true
 
+# Posta: con "log" le email (conferma indirizzo, recupero password) finiscono in storage/logs.
+# Per inviarle davvero usa l'SMTP dell'hosting e poi metti TORRENTE_REQUIRE_VERIFIED_EMAIL=true.
 MAIL_MAILER=log
+MAIL_HOST=
+MAIL_PORT=587
+MAIL_USERNAME=
+MAIL_PASSWORD=
+MAIL_FROM_ADDRESS="no-reply@example.com"
+MAIL_FROM_NAME="Il Torrente"
+
+TORRENTE_EMAIL_LOGIN=true
+TORRENTE_REQUIRE_VERIFIED_EMAIL=false
 
 ADMIN_REQUIRE_2FA=true
 TORRENTE_EXTRA_IMG_HOSTS=
 
-# Login social facoltativi: compila e ricarica il .env via FTP per attivarli.
+# Login social facoltativi: compila e ricarica il .env via FTP per attivarli (vedi FTP.md).
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 GITHUB_CLIENT_ID=
 GITHUB_CLIENT_SECRET=
+APPLE_CLIENT_ID=
+APPLE_TEAM_ID=
+APPLE_KEY_ID=
+APPLE_PRIVATE_KEY=storage/app/private/apple-authkey.p8
+MICROSOFT_CLIENT_ID=
+MICROSOFT_CLIENT_SECRET=
+MICROSOFT_TENANT=common
+DISQUS_CLIENT_ID=
+DISQUS_CLIENT_SECRET=
 ENV
 
 echo "→ Creo e popolo il database SQLite"

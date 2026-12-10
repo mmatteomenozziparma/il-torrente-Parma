@@ -6,9 +6,12 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
+use SocialiteProviders\Apple\Provider;
+use SocialiteProviders\Manager\SocialiteWasCalled;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -27,7 +30,21 @@ class AppServiceProvider extends ServiceProvider
             URL::forceScheme('https');
         }
 
+        // Provider di accesso aggiuntivi (pacchetti socialiteproviders/*).
+        Event::listen(function (SocialiteWasCalled $event) {
+            $event->extendSocialite('apple', Provider::class);
+            $event->extendSocialite('microsoft', \SocialiteProviders\Microsoft\Provider::class);
+            $event->extendSocialite('disqus', \SocialiteProviders\Disqus\Provider::class);
+        });
+
         Paginator::defaultView('partials.pagination');
+
+        RateLimiter::for('email-login', function (Request $request) {
+            return [
+                Limit::perMinute(5)->by('el:'.mb_strtolower((string) $request->input('email')).'|'.$request->ip()),
+                Limit::perMinute(20)->by('eli:'.$request->ip()),
+            ];
+        });
 
         RateLimiter::for('comments', function (Request $request) {
             return [

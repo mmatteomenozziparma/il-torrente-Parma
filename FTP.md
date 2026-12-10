@@ -129,6 +129,44 @@ Email e password dell'amministratore sono nel file
    1Password…). Salva i codici di recupero.
 3. Dal profilo cambia la password e, se vuoi, l'email.
 
+## Accesso dei lettori per commentare
+
+Nel pacchetto l'accesso con **email e password** è già attivo. I pulsanti
+Google, GitHub, Apple, Microsoft e Disqus compaiono da soli appena inserisci
+nel `.env` le chiavi del servizio e ricarichi il file via FTP.
+
+Per ogni servizio crea un'"app" nella sua console per sviluppatori e indica
+come indirizzo di ritorno (redirect o callback URL)
+`https://indirizzo-della-sandbox.it/auth/<servizio>/callback`.
+
+| Servizio | Dove si crea l'app | Righe del `.env` |
+|---|---|---|
+| Google | Google Cloud Console › API e servizi › Credenziali › ID client OAuth (applicazione web) | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` |
+| GitHub | GitHub › Settings › Developer settings › OAuth Apps | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` |
+| Microsoft | portale Azure › Microsoft Entra ID › Registrazioni app (account di qualsiasi organizzazione e account personali), poi Certificati e segreti | `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` |
+| Disqus | disqus.com/api/applications › Register new application (permessi "Read" ed "Email") | `DISQUS_CLIENT_ID` (API Key), `DISQUS_CLIENT_SECRET` (API Secret) |
+| Apple | developer.apple.com (account a pagamento) › Identifiers › Services ID con "Sign in with Apple", e una chiave in Keys | `APPLE_CLIENT_ID` (Services ID), `APPLE_TEAM_ID`, `APPLE_KEY_ID` |
+
+**Apple: passaggi in più.**
+1. Scarica la chiave `AuthKey_XXXX.p8`.
+2. Caricala via FTP in `storage/app/private/apple-authkey.p8`, dove dal browser
+   non è raggiungibile. Il `.env` punta già lì.
+3. Apple accetta solo siti in **https** e vuole il dominio registrato nel
+   Services ID.
+
+**Email.** Senza posta configurata (`MAIL_MAILER=log`), le email di conferma
+e di recupero password non partono ma finiscono in `storage/logs/`. Per questo
+nel pacchetto la conferma dell'indirizzo è disattivata
+(`TORRENTE_REQUIRE_VERIFIED_EMAIL=false`), mentre il primo commento di ogni
+lettore resta comunque in moderazione. Quando hai i dati SMTP dell'hosting:
+1. Compila `MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`,
+   `MAIL_PASSWORD` e `MAIL_FROM_ADDRESS`.
+2. Metti `TORRENTE_REQUIRE_VERIFIED_EMAIL=true`.
+
+Il campo "Disqus" qui è un **accesso con l'account Disqus**. I commenti restano
+sul sito: non usiamo il widget dei commenti di Disqus, che caricherebbe
+tracciamento di terze parti.
+
 ## Aggiornare il sito più avanti
 
 - **Solo i testi:** si fa dal pannello `/admin`, senza FTP.

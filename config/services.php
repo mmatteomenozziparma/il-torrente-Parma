@@ -48,4 +48,28 @@ return [
         'redirect' => env('APP_URL').'/auth/github/callback',
     ],
 
+    // Sign in with Apple: il client secret (JWT) viene firmato ad ogni accesso con la chiave .p8.
+    'apple' => [
+        'client_id' => env('APPLE_CLIENT_ID'),          // Services ID, es. it.iltorrente.web
+        'client_secret' => env('APPLE_CLIENT_SECRET'),  // lasciare vuoto se si usa la chiave .p8
+        'team_id' => env('APPLE_TEAM_ID'),
+        'key_id' => env('APPLE_KEY_ID'),
+        // Percorso della chiave .p8: relativo alla cartella del sito (es. storage/app/private/apple.p8) o assoluto.
+        'private_key' => ($k = env('APPLE_PRIVATE_KEY')) && ! str_starts_with($k, '/') && ! str_starts_with($k, '-----') ? base_path($k) : $k,
+        'redirect' => env('APP_URL').'/auth/apple/callback',
+    ],
+
+    'microsoft' => [
+        'client_id' => env('MICROSOFT_CLIENT_ID'),
+        'client_secret' => env('MICROSOFT_CLIENT_SECRET'),
+        'tenant' => env('MICROSOFT_TENANT', 'common'), // common = account personali e aziendali
+        'redirect' => env('APP_URL').'/auth/microsoft/callback',
+    ],
+
+    'disqus' => [
+        'client_id' => env('DISQUS_CLIENT_ID'),          // API Key dell'applicazione Disqus
+        'client_secret' => env('DISQUS_CLIENT_SECRET'),  // API Secret
+        'redirect' => env('APP_URL').'/auth/disqus/callback',
+    ],
+
 ];

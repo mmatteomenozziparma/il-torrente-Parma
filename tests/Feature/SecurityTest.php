@@ -79,8 +79,13 @@ class SecurityTest extends TestCase
 
     public function test_social_login_providers_are_disabled_without_credentials(): void
     {
-        $this->get('/accedi')->assertOk()->assertSee('non è ancora attivo');
-        $this->get('/auth/google/redirect')->assertNotFound();
+        $this->get('/accedi')->assertOk()->assertDontSee('Continua con')->assertSee('Password dimenticata?');
+        foreach (['google', 'github', 'apple', 'microsoft', 'disqus'] as $provider) {
+            $this->get("/auth/$provider/redirect")->assertNotFound();
+        }
+        // Il callback POST di Apple è escluso dal CSRF ma resta chiuso finché Apple non è configurato.
+        $this->post('/auth/apple/callback')->assertNotFound();
+        $this->post('/auth/google/callback')->assertStatus(405);
         $this->get('/auth/facebook/redirect')->assertNotFound();
     }
 

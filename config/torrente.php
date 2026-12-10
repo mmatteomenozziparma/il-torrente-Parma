@@ -29,7 +29,20 @@ return [
     'social_providers' => [
         'google' => 'Google',
         'github' => 'GitHub',
+        'apple' => 'Apple',
+        'microsoft' => 'Microsoft',
+        'disqus' => 'Disqus',
     ],
+
+    /* Registrazione e accesso dei lettori con email e password. */
+    'email_login' => env('TORRENTE_EMAIL_LOGIN', true),
+
+    /*
+     * Chi si registra con l'email deve confermarla prima di commentare.
+     * Richiede l'invio di email (MAIL_MAILER=smtp): finché la posta non è configurata
+     * lasciare false, i primi commenti restano comunque in moderazione.
+     */
+    'require_verified_email' => env('TORRENTE_REQUIRE_VERIFIED_EMAIL', true),
 
     /* Commenti dei nuovi utenti in moderazione finché la redazione non ne approva uno. */
     'moderate_first_comment' => env('TORRENTE_MODERATE_FIRST_COMMENT', true),

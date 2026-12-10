@@ -16,6 +16,9 @@ class CommentController extends Controller
 
         abort_unless($article->isOpenForComments(), 403);
         abort_if($user->blocked, 403);
+        if (config('torrente.require_verified_email') && ! $user->hasVerifiedEmail()) {
+            return redirect()->route('verification.notice');
+        }
 
         $data = $request->validate([
             'body' => ['required', 'string', 'min:2', 'max:3000'],
