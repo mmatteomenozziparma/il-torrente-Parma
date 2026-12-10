@@ -1,0 +1,62 @@
+id: torrente_article
+label: 'Articoli'
+migration_group: torrente
+source:
+  urls:
+    - 'private://torrente/node--article.json'
+  ids:
+    id: { type: string }
+  fields:
+    - { name: id, selector: id }
+    - { name: langcode, selector: attributes/langcode }
+    - { name: title, selector: attributes/title }
+    - { name: status, selector: attributes/status }
+    - { name: created, selector: attributes/created }
+    - { name: changed, selector: attributes/changed }
+    - { name: promote, selector: attributes/promote }
+    - { name: sticky, selector: attributes/sticky }
+    - { name: alias, selector: attributes/path/alias }
+    - { name: body_value, selector: attributes/body/value }
+    - { name: body_summary, selector: attributes/body/summary }
+    - { name: byline, selector: attributes/field_byline }
+    - { name: video, selector: attributes/field_video/uri }
+    - { name: source_uri, selector: attributes/field_source/uri }
+    - { name: source_title, selector: attributes/field_source/title }
+    - { name: comment_status, selector: attributes/comment/status }
+    - { name: categories, selector: relationships/field_category/data }
+    - { name: tags, selector: relationships/field_tags/data }
+    - { name: image, selector: relationships/field_image/data/id }
+    - { name: document, selector: relationships/field_document/data/id }
+process:
+  uuid: id
+  langcode: langcode
+  title: title
+  status: status
+  promote: promote
+  sticky: sticky
+  created: { plugin: format_date, from_format: 'Y-m-d\TH:i:sP', to_format: U, source: created }
+  changed: { plugin: format_date, from_format: 'Y-m-d\TH:i:sP', to_format: U, source: changed }
+  path/alias: alias
+  path/pathauto: { plugin: default_value, default_value: 0 }
+  body/value: body_value
+  body/summary: body_summary
+  body/format: { plugin: default_value, default_value: basic_html }
+  field_byline: byline
+  field_video/uri: video
+  field_source/uri: source_uri
+  field_source/title: source_title
+  comment/status: comment_status
+  field_category:
+    - { plugin: extract_ids_from_refs, source: categories }
+    - { plugin: migration_lookup, migration: torrente_category }
+  field_tags:
+    - { plugin: extract_ids_from_refs, source: tags }
+    - { plugin: migration_lookup, migration: torrente_tags }
+  field_image: { plugin: migration_lookup, migration: torrente_media_image, source: image }
+  field_document: { plugin: migration_lookup, migration: torrente_media_document, source: document }
+  uid: { plugin: default_value, default_value: 1 }
+destination:
+  plugin: 'entity:node'
+  default_bundle: article
+migration_dependencies:
+  required: [torrente_category, torrente_tags, torrente_media_image, torrente_media_document]

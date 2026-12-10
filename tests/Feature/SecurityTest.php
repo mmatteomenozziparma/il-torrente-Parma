@@ -1,0 +1,85 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Node;
+use App\Models\User;
+use App\Support\HtmlSanitizer;
+use Database\Seeders\ContentSeeder;
+use Illuminate\Database\Eloquent\MassAssignmentException;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class SecurityTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_security_headers_are_sent(): void
+    {
+        $this->get('/')
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeader('X-Frame-Options', 'DENY')
+            ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
+            ->assertHeaderMissing('X-Powered-By');
+
+        $csp = $this->get('/')->headers->get('Content-Security-Policy');
+        $this->assertStringContainsString("script-src 'self'", $csp);
+        $this->assertStringNotContainsString('unsafe-inline', $csp);
+        $this->assertStringContainsString("frame-ancestors 'none'", $csp);
+    }
+
+    public function test_html_sanitizer_removes_dangerous_markup(): void
+    {
+        $dirty = '<p onclick="x()">Ciao<script>alert(1)</script></p><a href="javascript:alert(1)">x</a><iframe src="https://evil"></iframe><img src="http://x/a.png" onerror="y()">';
+        $clean = HtmlSanitizer::clean($dirty);
+
+        $this->assertStringNotContainsString('script', $clean);
+        $this->assertStringNotContainsString('onclick', $clean);
+        $this->assertStringNotContainsString('javascript:', $clean);
+        $this->assertStringNotContainsString('iframe', $clean);
+        $this->assertStringNotContainsString('onerror', $clean);
+        $this->assertStringContainsString('<p>Ciao</p>', $clean);
+    }
+
+    public function test_node_body_is_sanitized_on_save(): void
+    {
+        $node = Node::create(['type' => 'page', 'title' => 'T', 'slug' => 't', 'body' => '<p>ok</p><script>bad()</script>', 'status' => true]);
+        $this->assertSame('<p>ok</p>', $node->fresh()->body);
+    }
+
+    public function test_admin_panel_requires_staff(): void
+    {
+        $this->get('/admin')->assertRedirect();
+
+        $reader = User::factory()->create();
+        $this->actingAs($reader)->get('/admin')->assertForbidden();
+    }
+
+    public function test_role_cannot_be_mass_assigned(): void
+    {
+        $this->expectException(MassAssignmentException::class);
+        User::create(['name' => 'X', 'email' => 'x@example.com', 'role' => 'admin']);
+    }
+
+    public function test_jsonapi_exposes_only_published_content_in_drupal_shape(): void
+    {
+        $this->seed(ContentSeeder::class);
+        Node::where('slug', 'il-bianco-e-il-nero')->update(['status' => false]);
+
+        $res = $this->getJson('/jsonapi/node/article?page[limit]=50')->assertOk()
+            ->assertHeader('Content-Type', 'application/vnd.api+json')
+            ->assertJsonPath('data.0.type', 'node--article')
+            ->assertJsonStructure(['data' => [['id', 'attributes' => ['title', 'body' => ['value', 'format', 'summary'], 'path' => ['alias']], 'relationships' => ['field_category', 'field_tags', 'field_image']]]]);
+
+        $this->assertSame(31, $res->json('meta.count'));
+        $this->assertNotContains('Il Bianco e il Nero', array_column(array_column($res->json('data'), 'attributes'), 'title'));
+        $this->getJson('/jsonapi/taxonomy_term/category')->assertOk()->assertJsonCount(6, 'data');
+    }
+
+    public function test_social_login_providers_are_disabled_without_credentials(): void
+    {
+        $this->get('/accedi')->assertOk()->assertSee('non è ancora attivo');
+        $this->get('/auth/google/redirect')->assertNotFound();
+        $this->get('/auth/facebook/redirect')->assertNotFound();
+    }
+}
