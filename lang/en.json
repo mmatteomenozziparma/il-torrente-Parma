@@ -119,5 +119,10 @@
     "Torna all’accesso": "Back to login",
     "oppure con la tua email": "or with your email address",
     "Traduzione automatica dall’italiano (DeepL). Il testo originale fa fede.": "Machine translation from Italian (DeepL). The original text is authoritative.",
-    "Questo testo non è ancora disponibile nella tua lingua: lo vedi nell’originale italiano.": "This text is not yet available in your language: you can view it in the original Italian."
+    "Questo testo non è ancora disponibile nella tua lingua: lo vedi nell’originale italiano.": "This text is not yet available in your language: you can view it in the original Italian.",
+    "Alcuni testi di questa pagina sono ancora in italiano.": "Some text on this page is still in Italian.",
+    "Traduci ora": "Translate now",
+    "Traduzione in corso…": "Translating…",
+    "Pagina tradotta dal traduttore integrato nel browser, senza inviare il testo a terzi.": "Page translated by your browser’s built-in translator, without sending the text to third parties.",
+    "Il tuo browser non sa tradurre la pagina da solo: usa la funzione “Traduci” del browser oppure Chrome o Edge aggiornati.": "Your browser can’t translate the page by itself: use your browser’s “Translate” feature, or an up-to-date Chrome or Edge."
 }

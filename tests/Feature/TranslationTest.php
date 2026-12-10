@@ -142,4 +142,19 @@ class TranslationTest extends TestCase
         $this->assertSame(35, Node::where('langcode', 'en')->count());
         $this->artisan('torrente:translate', ['--locale' => ['en']])->expectsOutputToContain('Traduzioni create o aggiornate: 0')->assertSuccessful();
     }
+
+    public function test_untranslated_text_is_marked_for_live_browser_translation(): void
+    {
+        $this->inEnglish()->get('/articolo/il-bianco-e-il-nero')->assertOk()
+            ->assertSee('data-live-banner', false)
+            ->assertSee('<div class="prose" lang="it" data-live-translate>', false)
+            ->assertSee('Translate now');
+        $this->inEnglish()->get('/giornale')->assertOk()->assertSee('data-live-translate', false);
+
+        // In italiano nessun banner; con la traduzione DeepL salvata nessun marcatore.
+        $this->withSession(['locale' => 'it'])->get('/articolo/il-bianco-e-il-nero')->assertDontSee('data-live-banner', false);
+        $this->fakeDeepL();
+        $this->inEnglish()->get('/articolo/il-bianco-e-il-nero')->assertOk()
+            ->assertDontSee('<div class="prose" lang="it" data-live-translate>', false);
+    }
 }

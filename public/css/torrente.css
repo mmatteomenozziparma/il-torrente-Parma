@@ -211,3 +211,7 @@ a:hover { color: var(--red); }
 
 /* Avviso traduzione */
 .translation-note { font-size: .9rem; color: var(--muted); background: var(--soft, #f3f5f8); border-radius: var(--radius); padding: 8px 12px; margin: 12px 0 0; }
+.live-tr { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; background: #eef4ff; border: 1px solid #c9d8f5; border-radius: var(--radius); padding: 10px 14px; margin: 16px 0; font-size: .95rem; }
+.live-tr[hidden] { display: none; }
+.button--small { padding: 6px 12px; font-size: .9rem; }
+.live-tr button[hidden] { display: none; }

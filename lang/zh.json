@@ -79,5 +79,10 @@
     "Torna all’accesso": "返回登录页面",
     "oppure con la tua email": "或者使用您的电子邮箱",
     "Traduzione automatica dall’italiano (DeepL). Il testo originale fa fede.": "由意大利语自动翻译（DeepL）。以原文为准。",
-    "Questo testo non è ancora disponibile nella tua lingua: lo vedi nell’originale italiano.": "该文本目前尚无您的语言版本：您将看到意大利语原文。"
+    "Questo testo non è ancora disponibile nella tua lingua: lo vedi nell’originale italiano.": "该文本目前尚无您的语言版本：您将看到意大利语原文。",
+    "Alcuni testi di questa pagina sono ancora in italiano.": "本页部分内容仍为意大利语。",
+    "Traduci ora": "立即翻译",
+    "Traduzione in corso…": "正在翻译…",
+    "Pagina tradotta dal traduttore integrato nel browser, senza inviare il testo a terzi.": "页面由浏览器内置翻译器翻译，文本不会发送给第三方。",
+    "Il tuo browser non sa tradurre la pagina da solo: usa la funzione “Traduci” del browser oppure Chrome o Edge aggiornati.": "您的浏览器无法自行翻译此页面：请使用浏览器的“翻译”功能，或使用最新版 Chrome 或 Edge。"
 }

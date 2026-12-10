@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\HtmlString;
 
 /**
  * Contenuto (Drupal: node). Bundle: article (articolo del giornale), page (pagina statica).
@@ -88,6 +89,17 @@ class Node extends Model
     public function displayLangcode(): string
     {
         return $this->currentTranslation()?->langcode ?? (string) parent::getAttribute('langcode');
+    }
+
+    /**
+     * Attributi HTML per i testi ancora in italiano quando il lettore ha scelto un'altra lingua:
+     * public/js/torrente.js li traduce al volo con il traduttore integrato nel browser.
+     */
+    public function liveTranslate(): HtmlString
+    {
+        $lang = $this->displayLangcode();
+
+        return new HtmlString($lang !== app()->getLocale() ? 'lang="'.e($lang).'" data-live-translate' : '');
     }
 
     public function isMachineTranslated(): bool

@@ -23,8 +23,8 @@
 <article class="article" lang="{{ $article->displayLangcode() }}">
     <header class="article__head">
         @include('partials.kicker', ['article' => $article])
-        <h1>{{ $article->title }}</h1>
-        @if ($article->summary)<p class="article__summary">{{ $article->summary }}</p>@endif
+        <h1 {{ $article->liveTranslate() }}>{{ $article->title }}</h1>
+        @if ($article->summary)<p class="article__summary" {{ $article->liveTranslate() }}>{{ $article->summary }}</p>@endif
         @include('partials.meta', ['article' => $article, 'withByline' => true])
         @include('partials.translation-note', ['node' => $article])
     </header>
@@ -43,7 +43,7 @@
         </p>
     @endif
 
-    <div class="prose">
+    <div class="prose" {{ $article->liveTranslate() }}>
         {{-- Il corpo è già filtrato da App\Support\HtmlSanitizer al salvataggio. --}}
         {!! $article->body !!}
     </div>

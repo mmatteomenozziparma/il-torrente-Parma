@@ -131,29 +131,37 @@ Email e password dell'amministratore sono nel file
 
 ## Traduzione automatica nelle lingue del menu
 
-Il menu "Lingua / Language" traduce già l'interfaccia: menu, pulsanti e
-messaggi. Per tradurre anche **articoli e pagine** serve una chiave
-**DeepL API Free**, gratuita fino a 500.000 caratteri al mese. Tutto il
-giornale di oggi in 7 lingue ne usa circa 400.000; poi servono solo le
-notizie nuove.
+Quando un lettore sceglie una lingua dal menu, il sito traduce subito
+l'interfaccia (menu, pulsanti, messaggi). Per i testi di articoli e pagine ci
+sono due livelli, e il primo funziona appena carichi lo zip.
 
-1. Registrati su https://www.deepl.com/pro-api e scegli **DeepL API Free**.
-   Chiede una carta solo per verifica, non addebita nulla.
-2. Copia la chiave dalla pagina dell'account (finisce con `:fx`).
-3. Nel `.env` scrivi `DEEPL_API_KEY=la-tua-chiave` e ricarica il file via FTP.
+**1. Senza configurare niente: il traduttore del browser.**
+- I testi ancora in italiano vengono tradotti dal vivo dal traduttore
+  integrato nel browser del lettore (Chrome ed Edge recenti, su computer).
+- Tutto avviene sul dispositivo del lettore: nessun servizio esterno, nessuna
+  chiave, nessun dato inviato a terzi.
+- La prima volta per una lingua il browser scarica il suo modello, quindi il
+  lettore preme **Traduci ora**. Dalla volta successiva la traduzione parte da
+  sola.
+- Con Safari, Firefox e sui telefoni un avviso invita a usare la funzione
+  "Traduci" del browser.
+
+**2. Facoltativo, con una chiave DeepL API Free (gratuita).**
+- Le traduzioni vengono fatte sul server, valgono per tutti i browser, sono
+  di qualità migliore e restano salvate.
+- Registrati su https://www.deepl.com/pro-api, scegli **DeepL API Free** e
+  copia la chiave (finisce con `:fx`).
+- Nel `.env` scrivi `DEEPL_API_KEY=la-tua-chiave` e ricarica il file via FTP.
 
 Da quel momento:
-- ogni articolo o pagina salvato in redazione viene tradotto subito in tutte
-  le lingue;
-- i contenuti ancora senza traduzione si traducono da soli alla prima visita
-  in quella lingua;
-- in redazione, in **Articoli** e **Pagine**, il pulsante **Traduci i
-  contenuti mancanti** traduce tutto l'archivio a blocchi.
+- ogni articolo salvato in redazione viene tradotto in tutte le lingue;
+- i contenuti mancanti si traducono alla prima visita;
+- il pulsante **Traduci i contenuti mancanti** in redazione traduce tutto
+  l'archivio.
 
-Le traduzioni compaiono con la nota "Traduzione automatica" e restano salvate
-nel database. Nomi come Lavagetto, Street Tutor e Oltretorrente non vengono
-tradotti. Finché la chiave non c'è, chi sceglie un'altra lingua vede i testi
-in italiano con un avviso.
+Il piano gratuito copre 500.000 caratteri al mese, e tutto il giornale di oggi
+in 7 lingue ne usa circa 400.000. Nomi come Lavagetto, Street Tutor e
+Oltretorrente non vengono tradotti.
 
 ## Accesso dei lettori per commentare
 
