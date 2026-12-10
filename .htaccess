@@ -1,0 +1,29 @@
+# Il Torrente: .htaccess per hosting condiviso caricato via FTP.
+# Serve SOLO se il pannello dell'hosting non permette di puntare il dominio
+# direttamente sulla cartella public/ (soluzione migliore, vedi FTP.md).
+# Tutte le richieste vengono girate dentro public/: .env, database, storage,
+# vendor e il codice restano irraggiungibili dal browser.
+
+Options -Indexes -MultiViews
+
+# Niente file nascosti (.env, .git, .htaccess) né file sensibili, ovunque.
+<FilesMatch "^\.|\.(sqlite|sqlite-journal|log|sh|lock|md|yml|yaml|env|example)$|^(composer\.(json|lock)|artisan|package\.json|phpunit\.xml)$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Header Authorization verso PHP (serve alla JSON:API)
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Tutto dentro public/ (senza loop)
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Se mod_rewrite manca, meglio un errore che esporre il codice.
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>

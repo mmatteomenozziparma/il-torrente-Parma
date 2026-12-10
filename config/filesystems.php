@@ -38,10 +38,12 @@ return [
             'report' => false,
         ],
 
+        // Con PUBLIC_DISK_IN_WEBROOT=true i file caricati finiscono in public/files:
+        // serve su hosting solo FTP, dove non si può creare il link simbolico public/storage.
         'public' => [
             'driver' => 'local',
-            'root' => storage_path('app/public'),
-            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
+            'root' => env('PUBLIC_DISK_IN_WEBROOT', false) ? public_path('files') : storage_path('app/public'),
+            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').(env('PUBLIC_DISK_IN_WEBROOT', false) ? '/files' : '/storage'),
             'visibility' => 'public',
             'throw' => false,
             'report' => false,

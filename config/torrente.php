@@ -35,7 +35,7 @@ return [
     'moderate_first_comment' => env('TORRENTE_MODERATE_FIRST_COMMENT', true),
 
     /* Host da cui è permesso caricare le immagini (CSP img-src), es. le miniature ancora su WordPress. */
-    'extra_img_hosts' => array_filter(explode(',', (string) env('TORRENTE_EXTRA_IMG_HOSTS', 'https://prova3055.wordpress.com'))),
+    'extra_img_hosts' => array_filter(explode(',', (string) env('TORRENTE_EXTRA_IMG_HOSTS', ''))),
 
     /* Autenticazione a due fattori obbligatoria per il pannello /admin. */
     'admin_require_2fa' => env('ADMIN_REQUIRE_2FA', true),

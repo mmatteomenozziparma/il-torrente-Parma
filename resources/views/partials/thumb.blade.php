@@ -7,5 +7,6 @@
     @else
         <span class="thumb__fallback">{{ $cat ? __($cat->name) : config('torrente.name') }}</span>
     @endif
-    @if ($article->video_url)<span class="thumb__play" aria-hidden="true">▶</span>@endif
+    {{-- Le miniature generate hanno già il tasto play disegnato. --}}
+    @if ($article->video_url && ! str_starts_with((string) $img?->path, 'media/thumbs/'))<span class="thumb__play" aria-hidden="true">▶</span>@endif
 </a>

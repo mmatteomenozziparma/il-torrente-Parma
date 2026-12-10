@@ -22,7 +22,8 @@ class AppServiceProvider extends ServiceProvider
         // In sviluppo segnala subito lazy loading e attributi non esistenti.
         Model::shouldBeStrict(! $this->app->isProduction());
 
-        if ($this->app->isProduction()) {
+        // Forza https solo se il sito è davvero servito in https (una sandbox FTP può essere solo http).
+        if ($this->app->isProduction() && str_starts_with((string) config('app.url'), 'https://')) {
             URL::forceScheme('https');
         }
 
