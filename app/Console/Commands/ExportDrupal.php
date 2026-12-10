@@ -24,7 +24,7 @@ class ExportDrupal extends Command
         $dir = $this->option('dir') ?: storage_path('app/drupal-export');
         File::ensureDirectoryExists($dir);
 
-        $nodes = fn (string $type) => Node::where('type', $type)
+        $nodes = fn (string $type) => Node::where('type', $type)->originals()
             ->when(! $this->option('with-unpublished'), fn ($q) => $q->where('status', true))
             ->with(['categories', 'tags', 'image', 'document', 'source'])->orderBy('id')->get()
             ->map(fn ($n) => JsonApiSerializer::node($n))->all();

@@ -7,7 +7,7 @@
 ])
 @push('head')
 <script type="application/ld+json">{!! json_encode([
-    '@context' => 'https://schema.org',
+    '@@context' => 'https://schema.org',
     '@type' => 'NewsArticle',
     'headline' => $article->title,
     'description' => $article->summary,
@@ -20,12 +20,13 @@
 ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
 @endpush
 @section('content')
-<article class="article" lang="{{ $article->langcode }}">
+<article class="article" lang="{{ $article->displayLangcode() }}">
     <header class="article__head">
         @include('partials.kicker', ['article' => $article])
-        <h1>{{ $article->title }}</h1>
-        @if ($article->summary)<p class="article__summary">{{ $article->summary }}</p>@endif
+        <h1 {{ $article->liveTranslate() }}>{{ $article->title }}</h1>
+        @if ($article->summary)<p class="article__summary" {{ $article->liveTranslate() }}>{{ $article->summary }}</p>@endif
         @include('partials.meta', ['article' => $article, 'withByline' => true])
+        @include('partials.translation-note', ['node' => $article])
     </header>
 
     @if ($article->youtubeId())
@@ -42,7 +43,7 @@
         </p>
     @endif
 
-    <div class="prose">
+    <div class="prose" {{ $article->liveTranslate() }}>
         {{-- Il corpo è già filtrato da App\Support\HtmlSanitizer al salvataggio. --}}
         {!! $article->body !!}
     </div>

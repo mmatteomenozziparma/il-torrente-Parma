@@ -44,20 +44,20 @@ class NodeForm
                 DateTimePicker::make('published_at')->label('Data di pubblicazione')->default(now())->seconds(false),
                 Select::make('langcode')->label('Lingua')->options(collect(config('torrente.locales'))->map(fn ($l) => $l['label']))->default('it')->required(),
                 Select::make('translation_of')->label('Traduzione di')
-                    ->relationship('source', 'title', fn ($q) => $q->where('type', $type)->where('langcode', 'it'))
+                    ->relationship('source', 'title', fn ($query) => $query->where('type', $type)->where('langcode', 'it'))
                     ->searchable()->preload()->visible($isArticle),
                 ...($isArticle ? [
                     Toggle::make('promote')->label('In evidenza in home')->default(true),
                     Toggle::make('sticky')->label('Fissato in alto'),
                     TextInput::make('byline')->label('Firma')->default('Redazione')->maxLength(120),
                     Select::make('categories')->label('Sezioni')->multiple()->preload()
-                        ->relationship('categories', 'name', fn ($q) => $q->where('vocabulary', 'category')),
+                        ->relationship('categories', 'name', fn ($query) => $query->where('vocabulary', 'category')),
                     Select::make('tags')->label('Hashtag')->multiple()->preload()
-                        ->relationship('tags', 'name', fn ($q) => $q->where('vocabulary', 'tags')),
+                        ->relationship('tags', 'name', fn ($query) => $query->where('vocabulary', 'tags')),
                     Select::make('image_id')->label('Miniatura')
-                        ->relationship('image', 'name', fn ($q) => $q->where('bundle', Media::BUNDLE_IMAGE))->searchable()->preload(),
+                        ->relationship('image', 'name', fn ($query) => $query->where('bundle', Media::BUNDLE_IMAGE))->searchable()->preload(),
                     Select::make('document_id')->label('PDF allegato')
-                        ->relationship('document', 'name', fn ($q) => $q->where('bundle', Media::BUNDLE_DOCUMENT))->searchable()->preload(),
+                        ->relationship('document', 'name', fn ($query) => $query->where('bundle', Media::BUNDLE_DOCUMENT))->searchable()->preload(),
                     TextInput::make('video_url')->label('Video YouTube (URL)')->url()->maxLength(500)
                         ->regex('~^https://(www\.)?(youtube\.com|youtu\.be)/~'),
                     TextInput::make('source_name')->label('Fonte (testo)')->maxLength(255),

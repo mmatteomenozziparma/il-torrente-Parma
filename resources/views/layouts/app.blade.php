@@ -54,6 +54,17 @@
     @if (session('status'))
         <p class="flash" role="status">{{ session('status') }}</p>
     @endif
+    @if (app()->getLocale() !== 'it')
+        {{-- Traduzione dal vivo dei testi rimasti in italiano (vedi public/js/torrente.js). --}}
+        <div class="live-tr" data-live-banner role="status" hidden
+             data-ask="{{ __('Alcuni testi di questa pagina sono ancora in italiano.') }}"
+             data-working="{{ __('Traduzione in corso…') }}"
+             data-done="{{ __('Pagina tradotta dal traduttore integrato nel browser, senza inviare il testo a terzi.') }}"
+             data-unsupported="{{ __('Il tuo browser non sa tradurre la pagina da solo: usa la funzione “Traduci” del browser oppure Chrome o Edge aggiornati.') }}">
+            <span data-live-text></span>
+            <button type="button" class="button button--small" hidden>{{ __('Traduci ora') }}</button>
+        </div>
+    @endif
     @yield('content')
 </main>
 

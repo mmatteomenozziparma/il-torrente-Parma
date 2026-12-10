@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\HtmlString;
 
 /**
  * Contenuto (Drupal: node). Bundle: article (articolo del giornale), page (pagina statica).
@@ -22,7 +23,7 @@ class Node extends Model
     public const TYPE_PAGE = 'page';
 
     protected $fillable = [
-        'type', 'langcode', 'translation_of', 'title', 'slug', 'summary', 'body', 'body_format',
+        'type', 'langcode', 'translation_of', 'translated_by', 'source_hash', 'title', 'slug', 'summary', 'body', 'body_format',
         'status', 'promote', 'sticky', 'author_id', 'byline', 'image_id', 'document_id', 'video_url',
         'source_name', 'source_url', 'comment_status', 'published_at', 'legacy_wp_id', 'legacy_path',
     ];
@@ -41,10 +42,91 @@ class Node extends Model
     {
         // Il corpo viene ripulito a ogni salvataggio: niente script, iframe o attributi on*.
         static::saving(function (Node $node) {
-            if ($node->isDirty('body') && $node->body !== null) {
-                $node->body = HtmlSanitizer::clean($node->body);
+            $body = $node->getAttributes()['body'] ?? null;
+            if ($node->isDirty('body') && $body !== null) {
+                $node->body = HtmlSanitizer::clean($body);
             }
         });
+
+        // Eliminando un originale spariscono anche le sue traduzioni.
+        static::deleting(function (Node $node) {
+            if ($node->translation_of === null) {
+                $node->translations()->get()->each->delete();
+            }
+        });
+    }
+
+    /** Campi che cambiano da una lingua all'altra; il resto (immagini, categorie, commenti) è dell'originale. */
+    public const TRANSLATABLE = ['title', 'summary', 'body'];
+
+    /**
+     * Se è stata caricata la traduzione nella lingua corrente (scope localized), titolo,
+     * sommario e testo arrivano da lì: le viste non devono sapere nulla delle lingue.
+     */
+    public function getAttribute($key)
+    {
+        if (in_array($key, self::TRANSLATABLE, true) && ($translation = $this->currentTranslation())) {
+            return $translation->getAttribute($key);
+        }
+
+        return parent::getAttribute($key);
+    }
+
+    public function currentTranslation(): ?self
+    {
+        if (! $this->relationLoaded('translations') || parent::getAttribute('translation_of') !== null) {
+            return null;
+        }
+        $locale = app()->getLocale();
+        if ($locale === parent::getAttribute('langcode')) {
+            return null;
+        }
+
+        return $this->getRelation('translations')->first(fn (self $t) => $t->langcode === $locale && $t->status);
+    }
+
+    /** Lingua in cui il contenuto viene mostrato adesso (quella dell'originale se manca la traduzione). */
+    public function displayLangcode(): string
+    {
+        return $this->currentTranslation()?->langcode ?? (string) parent::getAttribute('langcode');
+    }
+
+    /**
+     * Attributi HTML per i testi ancora in italiano quando il lettore ha scelto un'altra lingua:
+     * public/js/torrente.js li traduce al volo con il traduttore integrato nel browser.
+     */
+    public function liveTranslate(): HtmlString
+    {
+        $lang = $this->displayLangcode();
+
+        return new HtmlString($lang !== app()->getLocale() ? 'lang="'.e($lang).'" data-live-translate' : '');
+    }
+
+    public function isMachineTranslated(): bool
+    {
+        return $this->currentTranslation()?->translated_by !== null;
+    }
+
+    /** Impronta dei campi traducibili dell'originale: se cambia, la traduzione automatica va rifatta. */
+    public function sourceHash(): string
+    {
+        $raw = $this->getAttributes();
+
+        return sha1(implode("\0", array_map(fn ($f) => (string) ($raw[$f] ?? ''), self::TRANSLATABLE)));
+    }
+
+    /** Carica insieme ai nodi la loro traduzione nella lingua corrente. */
+    public function scopeLocalized(Builder $q): Builder
+    {
+        $locale = app()->getLocale();
+
+        return $q->with(['translations' => fn ($t) => $t->where('langcode', $locale)->where('status', true)]);
+    }
+
+    /** Solo i contenuti originali, non le loro traduzioni. */
+    public function scopeOriginals(Builder $q): Builder
+    {
+        return $q->whereNull('translation_of');
     }
 
     public function author(): BelongsTo
@@ -95,12 +177,12 @@ class Node extends Model
 
     public function scopeArticles(Builder $q): Builder
     {
-        return $q->where('type', self::TYPE_ARTICLE);
+        return $q->where('type', self::TYPE_ARTICLE)->whereNull('translation_of');
     }
 
     public function scopePages(Builder $q): Builder
     {
-        return $q->where('type', self::TYPE_PAGE);
+        return $q->where('type', self::TYPE_PAGE)->whereNull('translation_of');
     }
 
     /** Pubblicato e con data di pubblicazione già passata. */

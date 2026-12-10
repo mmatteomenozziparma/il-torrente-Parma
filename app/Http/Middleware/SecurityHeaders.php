@@ -24,7 +24,7 @@ class SecurityHeaders
 
         $csp = $isAdmin
             ? "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.bunny.net; font-src 'self' data: https://fonts.bunny.net; img-src 'self' data: blob: https: ; connect-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'self'; object-src 'none'"
-            : "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: {$imgHosts}; media-src 'self'; font-src 'self'; connect-src 'self'; frame-src https://www.youtube-nocookie.com; frame-ancestors 'none'; form-action 'self' https://accounts.google.com https://github.com; base-uri 'self'; object-src 'none'".(app()->isProduction() ? '; upgrade-insecure-requests' : '');
+            : "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: {$imgHosts}; media-src 'self'; font-src 'self'; connect-src 'self'; frame-src https://www.youtube-nocookie.com; frame-ancestors 'none'; form-action 'self' https://accounts.google.com https://github.com https://appleid.apple.com https://login.microsoftonline.com https://disqus.com; base-uri 'self'; object-src 'none'".($request->isSecure() && app()->isProduction() ? '; upgrade-insecure-requests' : '');
 
         $headers = [
             'Content-Security-Policy' => $csp,

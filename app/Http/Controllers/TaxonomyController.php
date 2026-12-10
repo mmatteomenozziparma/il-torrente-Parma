@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Node;
 use App\Models\Term;
+use App\Support\Translation\Localizer;
 use Illuminate\View\View;
 
 class TaxonomyController extends Controller
@@ -22,9 +23,10 @@ class TaxonomyController extends Controller
     {
         $term = Term::where('vocabulary', $vocabulary)->where('slug', $slug)->firstOrFail();
 
-        $articles = Node::articles()->published()->latestFirst()->with(['image', 'categories'])
+        $articles = Node::articles()->published()->localized()->latestFirst()->with(['image', 'categories'])
             ->whereHas($relation, fn ($q) => $q->where('taxonomy_terms.id', $term->id))
             ->paginate(12);
+        app(Localizer::class)->ensure($articles->getCollection());
 
         return view('newspaper.listing', compact('term', 'articles'));
     }

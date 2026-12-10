@@ -8,12 +8,13 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
+use Laravel\Socialite\Contracts\Provider;
 use Laravel\Socialite\Facades\Socialite;
 use Throwable;
 
 /**
- * Accesso dei lettori con Google o GitHub (come sul vecchio sito WordPress.com).
- * La redazione entra invece da /admin con email e password.
+ * Accesso dei lettori con Google, GitHub, Apple, Microsoft o Disqus.
+ * L'accesso con email e password è in EmailAuthController; la redazione entra da /admin.
  */
 class SocialLoginController extends Controller
 {
@@ -23,14 +24,18 @@ class SocialLoginController extends Controller
             $request->session()->put('url.intended', url((string) $request->query('torna')));
         }
 
-        return view('auth.login', ['providers' => self::enabledProviders()]);
+        return view('auth.login', [
+            'providers' => self::enabledProviders(),
+            'emailLogin' => (bool) config('torrente.email_login'),
+            'mode' => $request->routeIs('register') ? 'register' : 'login',
+        ]);
     }
 
     public function redirect(string $provider): RedirectResponse
     {
         abort_unless(array_key_exists($provider, self::enabledProviders()), 404);
 
-        return Socialite::driver($provider)->redirect();
+        return $this->driver($provider)->redirect();
     }
 
     public function callback(Request $request, string $provider): RedirectResponse
@@ -38,7 +43,7 @@ class SocialLoginController extends Controller
         abort_unless(array_key_exists($provider, self::enabledProviders()), 404);
 
         try {
-            $remote = Socialite::driver($provider)->user();
+            $remote = $this->driver($provider)->user();
         } catch (Throwable $e) {
             report($e);
 
@@ -87,12 +92,31 @@ class SocialLoginController extends Controller
         return redirect()->route('home');
     }
 
+    /** Driver Socialite con le impostazioni particolari di alcuni provider. */
+    private function driver(string $provider): Provider
+    {
+        $driver = Socialite::driver($provider);
+
+        return match ($provider) {
+            // Apple risponde con un POST cross-site: niente sessione, la protezione CSRF
+            // è un nonce cifrato in un cookie legato al browser che ha avviato l'accesso.
+            'apple' => $driver->stateless()->cookieNonce()->scopes(['name', 'email']),
+            // Disqus restituisce l'email solo con lo scope "email".
+            'disqus' => $driver->scopes(['read', 'email']),
+            default => $driver,
+        };
+    }
+
     /** @return array<string,string> */
     public static function enabledProviders(): array
     {
         return array_filter(
             config('torrente.social_providers'),
-            fn ($label, $key) => filled(config("services.$key.client_id")) && filled(config("services.$key.client_secret")),
+            fn ($label, $key) => filled(config("services.$key.client_id")) && (
+                filled(config("services.$key.client_secret"))
+                // Apple: in alternativa al secret basta la chiave .p8 con Team ID e Key ID.
+                || ($key === 'apple' && filled(config('services.apple.private_key')) && filled(config('services.apple.team_id')) && filled(config('services.apple.key_id')))
+            ),
             ARRAY_FILTER_USE_BOTH,
         );
     }

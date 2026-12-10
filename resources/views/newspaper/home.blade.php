@@ -9,8 +9,8 @@
         @include('partials.thumb', ['article' => $lead, 'w' => 1280, 'h' => 720])
         <div class="hero__text">
             @include('partials.kicker', ['article' => $lead])
-            <h2><a href="{{ $lead->url() }}">{{ $lead->title }}</a></h2>
-            <p>{{ \Illuminate\Support\Str::limit($lead->summary, 160) }}</p>
+            <h2 {{ $lead->liveTranslate() }}><a href="{{ $lead->url() }}">{{ $lead->title }}</a></h2>
+            <p {{ $lead->liveTranslate() }}>{{ \Illuminate\Support\Str::limit($lead->summary, 160) }}</p>
             @include('partials.meta', ['article' => $lead, 'withByline' => true])
         </div>
     </article>
@@ -38,7 +38,7 @@
             <ol class="breaking">
                 @foreach ($breaking as $a)
                     <li><time datetime="{{ $a->published_at?->toAtomString() }}">{{ $a->published_at?->locale(app()->getLocale())->isoFormat('D MMM') }}</time>
-                        <a href="{{ $a->url() }}">{{ $a->title }}</a></li>
+                        <a href="{{ $a->url() }}" {{ $a->liveTranslate() }}>{{ $a->title }}</a></li>
                 @endforeach
             </ol>
         </section>
@@ -79,7 +79,7 @@
             <h2 class="section-title">{{ __($sections[$slug]['term']->name) }}</h2>
             <ul>
                 @foreach ($sections[$slug]['items'] as $a)
-                    <li><a href="{{ $a->url() }}">{{ $a->title }}</a></li>
+                    <li><a href="{{ $a->url() }}" {{ $a->liveTranslate() }}>{{ $a->title }}</a></li>
                 @endforeach
             </ul>
             <a class="more" href="{{ $sections[$slug]['term']->url() }}">{{ __('Tutte') }} →</a>

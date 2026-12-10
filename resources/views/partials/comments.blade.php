@@ -15,6 +15,9 @@
 
     @if ($article->isOpenForComments())
         @auth
+            @if (config('torrente.require_verified_email') && ! auth()->user()->hasVerifiedEmail())
+                <p class="login-cta">{{ __('Per commentare conferma prima il tuo indirizzo email.') }} <a href="{{ route('verification.notice') }}">{{ __('Invia di nuovo l’email') }}</a></p>
+            @else
             <form method="post" action="{{ route('comments.store', $article->slug) }}" class="comment-form">
                 @csrf
                 <label for="body">{{ __('Il tuo commento') }}</label>
@@ -24,6 +27,7 @@
                 <p class="small">{{ __('Il nome e il testo saranno pubblici. Leggi la') }} <a href="{{ route('privacy') }}">Privacy Policy</a>.</p>
                 <button type="submit" class="button">{{ __('Pubblica il commento') }}</button>
             </form>
+            @endif
         @else
             <p class="login-cta"><a class="button" href="{{ route('login', ['torna' => '/'.request()->path()]) }}">{{ __('Accedi per commentare') }}</a></p>
         @endauth

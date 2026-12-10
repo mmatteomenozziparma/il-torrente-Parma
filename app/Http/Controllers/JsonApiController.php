@@ -35,7 +35,7 @@ class JsonApiController extends Controller
         $limit = min(50, max(1, (int) $request->input('page.limit', 50)));
         $offset = max(0, (int) $request->input('page.offset', 0));
 
-        $query = Node::where('type', $bundle)->published()->orderBy('id')
+        $query = Node::where('type', $bundle)->originals()->published()->orderBy('id')
             ->with(['categories', 'tags', 'image', 'document', 'source']);
         $total = (clone $query)->count();
         $items = $query->skip($offset)->take($limit)->get();
@@ -55,7 +55,7 @@ class JsonApiController extends Controller
 
     public function node(string $bundle, string $uuid): JsonResponse
     {
-        $node = Node::where('type', $bundle)->published()->where('uuid', $uuid)
+        $node = Node::where('type', $bundle)->originals()->published()->where('uuid', $uuid)
             ->with(['categories', 'tags', 'image', 'document', 'source'])->firstOrFail();
 
         return response()->json(['jsonapi' => ['version' => '1.0'], 'data' => JsonApiSerializer::node($node)], 200, self::HEADERS);

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Support\InitialsAvatarProvider;
 use App\Models\Node;
 use App\Models\User;
 use App\Support\HtmlSanitizer;
@@ -78,8 +79,35 @@ class SecurityTest extends TestCase
 
     public function test_social_login_providers_are_disabled_without_credentials(): void
     {
-        $this->get('/accedi')->assertOk()->assertSee('non è ancora attivo');
-        $this->get('/auth/google/redirect')->assertNotFound();
+        $this->get('/accedi')->assertOk()->assertDontSee('Continua con')->assertSee('Password dimenticata?');
+        foreach (['google', 'github', 'apple', 'microsoft', 'disqus'] as $provider) {
+            $this->get("/auth/$provider/redirect")->assertNotFound();
+        }
+        // Il callback POST di Apple è escluso dal CSRF ma resta chiuso finché Apple non è configurato.
+        $this->post('/auth/apple/callback')->assertNotFound();
+        $this->post('/auth/google/callback')->assertStatus(405);
         $this->get('/auth/facebook/redirect')->assertNotFound();
+    }
+
+    public function test_every_article_gets_a_local_thumbnail(): void
+    {
+        $this->seed(ContentSeeder::class);
+
+        $articles = Node::articles()->with('image')->get();
+        $this->assertCount(32, $articles);
+        foreach ($articles as $node) {
+            $this->assertSame("media/thumbs/{$node->slug}.jpg", $node->image?->path);
+            $this->assertFileExists(public_path($node->image->path));
+        }
+        $this->get('/giornale')->assertOk()->assertDontSee('wordpress.com/wp-content', false);
+    }
+
+    public function test_admin_avatar_is_generated_locally(): void
+    {
+        $user = User::factory()->make(['name' => 'Mario Rossi']);
+        $url = (new InitialsAvatarProvider)->get($user);
+
+        $this->assertStringStartsWith('data:image/svg+xml;base64,', $url);
+        $this->assertStringContainsString('>MR</text>', base64_decode(substr($url, 26)));
     }
 }

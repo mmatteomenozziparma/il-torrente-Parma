@@ -23,7 +23,8 @@ class CreateAdmin extends Command
             return self::FAILURE;
         }
 
-        $password = (string) $this->secret('Password (min. 12 caratteri, lettere maiuscole/minuscole, numeri e simboli)');
+        // In automatico (script di build) la password arriva da una variabile d'ambiente, mai da argomento.
+        $password = (string) (getenv('TORRENTE_ADMIN_PASSWORD') ?: $this->secret('Password (min. 12 caratteri, lettere maiuscole/minuscole, numeri e simboli)'));
         $validator = Validator::make(['email' => $email, 'password' => $password], [
             'email' => ['required', 'email'],
             'password' => ['required', Password::min(12)->mixedCase()->numbers()->symbols()],

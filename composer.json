@@ -15,6 +15,9 @@
         "laravel/framework": "^13.17",
         "laravel/socialite": "^5.33",
         "laravel/tinker": "^3.0",
+        "socialiteproviders/apple": "^6.1",
+        "socialiteproviders/disqus": "^4.1",
+        "socialiteproviders/microsoft": "^4.10",
         "symfony/html-sanitizer": "^7.4"
     },
     "require-dev": {
@@ -87,6 +90,9 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
+        },
+        "platform": {
+            "php": "8.3.6"
         }
     },
     "minimum-stability": "stable",

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ArticleController;
+use App\Http\Controllers\Auth\EmailAuthController;
 use App\Http\Controllers\Auth\SocialLoginController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\FeedController;
@@ -27,7 +28,7 @@ Route::get('/cookie-policy', [PageController::class, 'show'])->defaults('slug', 
 
 Route::post('/lingua', [LocaleController::class, 'update'])->middleware('throttle:20,1')->name('locale.update');
 
-// Accesso lettori (solo social login: nessuna password da custodire).
+// Accesso lettori: social login oppure email e password.
 Route::middleware('guest')->group(function () {
     Route::get('/accedi', [SocialLoginController::class, 'show'])->name('login');
     Route::get('/registrati', [SocialLoginController::class, 'show'])->name('register');
@@ -35,6 +36,23 @@ Route::middleware('guest')->group(function () {
         ->middleware('throttle:10,1')->name('social.redirect');
     Route::get('/auth/{provider}/callback', [SocialLoginController::class, 'callback'])
         ->middleware('throttle:10,1')->name('social.callback');
+    // Apple rimanda indietro con un POST (response_mode=form_post), escluso dal CSRF in bootstrap/app.php.
+    Route::post('/auth/{provider}/callback', [SocialLoginController::class, 'callback'])
+        ->whereIn('provider', ['apple'])->middleware('throttle:10,1');
+
+    Route::post('/accedi', [EmailAuthController::class, 'login'])->middleware('throttle:email-login')->name('login.email');
+    Route::post('/registrati', [EmailAuthController::class, 'register'])->middleware('throttle:5,1')->name('register.email');
+    Route::get('/password/dimenticata', [EmailAuthController::class, 'forgotForm'])->name('password.request');
+    Route::post('/password/dimenticata', [EmailAuthController::class, 'sendResetLink'])->middleware('throttle:3,1')->name('password.email');
+    Route::get('/password/reimposta/{token}', [EmailAuthController::class, 'resetForm'])->name('password.reset');
+    Route::post('/password/reimposta', [EmailAuthController::class, 'reset'])->middleware('throttle:5,1')->name('password.update');
+});
+Route::middleware('auth')->group(function () {
+    Route::get('/email/verifica', [EmailAuthController::class, 'verifyNotice'])->name('verification.notice');
+    Route::get('/email/verifica/{id}/{hash}', [EmailAuthController::class, 'verify'])
+        ->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
+    Route::post('/email/verifica', [EmailAuthController::class, 'resendVerification'])
+        ->middleware('throttle:3,1')->name('verification.send');
 });
 Route::post('/esci', [SocialLoginController::class, 'logout'])->middleware('auth')->name('logout');
 

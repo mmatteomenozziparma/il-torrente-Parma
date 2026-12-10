@@ -8,6 +8,7 @@ use App\Models\Term;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Importa i contenuti esportati dal sito WordPress (database/content/*.json).
@@ -51,12 +52,24 @@ class ContentSeeder extends Seeder
             // Se le miniature sono già state scaricate in locale, non perdere il path.
             Media::whereNotNull('legacy_wp_id')->get()->each(function (Media $m) {
                 $local = 'wp/'.basename((string) $m->remote_url);
-                if (! $m->path && is_file(storage_path('app/public/'.$local))) {
+                if (! $m->path && Storage::disk('public')->exists($local)) {
                     $m->update(['path' => $local]);
                 }
             });
 
             foreach ($read('articles.json') as $a) {
+                $image = isset($a['image']) ? $media['wp:'.$a['image']] ?? null : null;
+                // Miniatura generata in locale (public/media/thumbs): ha la precedenza su quella WordPress.
+                $thumb = "media/thumbs/{$a['slug']}.jpg";
+                if (is_file(public_path($thumb))) {
+                    $image = Media::updateOrCreate(['path' => $thumb], [
+                        'bundle' => Media::BUNDLE_IMAGE,
+                        'name' => basename($thumb),
+                        'remote_url' => null,
+                        'alt' => $image?->alt ?: 'Miniatura: '.$a['title'],
+                        'mime' => 'image/jpeg',
+                    ]);
+                }
                 $node = Node::updateOrCreate(
                     ['type' => Node::TYPE_ARTICLE, 'langcode' => 'it', 'slug' => $a['slug']],
                     [
@@ -66,7 +79,7 @@ class ContentSeeder extends Seeder
                         'byline' => $a['byline'],
                         'status' => true,
                         'promote' => ! ($a['sample'] ?? false),
-                        'image_id' => isset($a['image']) ? $media['wp:'.$a['image']]?->id : null,
+                        'image_id' => $image?->id,
                         'document_id' => isset($a['document']) ? $media[$a['document']]?->id : null,
                         'video_url' => $a['video_url'],
                         'source_name' => $a['source_name'],

@@ -20,6 +20,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // impostare TRUSTED_PROXIES nel .env con gli IP del proxy, mai "*" se esposto direttamente.
         $middleware->trustProxies(at: env('TRUSTED_PROXIES'));
         $middleware->redirectGuestsTo(fn () => route('login'));
+        // Sign in with Apple torna con un POST cross-site: niente token CSRF possibile,
+        // la verifica è fatta dal nonce cifrato nel cookie (vedi SocialLoginController).
+        $middleware->validateCsrfTokens(except: ['auth/apple/callback']);
+        $middleware->encryptCookies(except: ['socialite_apple_nonce']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

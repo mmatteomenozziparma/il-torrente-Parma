@@ -57,3 +57,5 @@ Il sito è su http://localhost:8000 e il pannello su http://localhost:8000/admin
 - `drupal/` – modulo di migrazione per Drupal 10.3/11
 
 Deploy e sicurezza: vedi [DEPLOY.md](DEPLOY.md) e [SECURITY.md](SECURITY.md).
+
+**Hosting solo FTP (FileZilla, senza terminale):** `scripts/build-ftp.sh https://indirizzo-sandbox` crea uno zip pronto con vendor, database SQLite popolato e `.env` di produzione; la guida passo passo è in [FTP.md](FTP.md).

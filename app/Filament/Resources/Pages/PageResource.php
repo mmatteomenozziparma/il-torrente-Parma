@@ -31,7 +31,7 @@ class PageResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->where('type', Node::TYPE_PAGE);
+        return parent::getEloquentQuery()->where('type', Node::TYPE_PAGE)->whereNull('translation_of');
     }
 
     public static function form(Schema $schema): Schema
