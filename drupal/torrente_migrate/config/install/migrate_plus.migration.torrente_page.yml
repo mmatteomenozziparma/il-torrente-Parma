@@ -1,0 +1,30 @@
+id: torrente_page
+label: 'Pagine'
+migration_group: torrente
+source:
+  urls:
+    - 'private://torrente/node--page.json'
+  ids:
+    id: { type: string }
+  fields:
+    - { name: id, selector: id }
+    - { name: langcode, selector: attributes/langcode }
+    - { name: title, selector: attributes/title }
+    - { name: status, selector: attributes/status }
+    - { name: alias, selector: attributes/path/alias }
+    - { name: body_value, selector: attributes/body/value }
+    - { name: body_summary, selector: attributes/body/summary }
+process:
+  uuid: id
+  langcode: langcode
+  title: title
+  status: status
+  path/alias: alias
+  path/pathauto: { plugin: default_value, default_value: 0 }
+  body/value: body_value
+  body/summary: body_summary
+  body/format: { plugin: default_value, default_value: basic_html }
+  uid: { plugin: default_value, default_value: 1 }
+destination:
+  plugin: 'entity:node'
+  default_bundle: page

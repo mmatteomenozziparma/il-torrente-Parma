@@ -1,0 +1,44 @@
+[
+ {
+  "wp": 240145433,
+  "name": "Street Tutor",
+  "slug": "street-tutor",
+  "description": "Diario delle serate",
+  "weight": 0
+ },
+ {
+  "wp": 14115,
+  "name": "Sicurezza",
+  "slug": "sicurezza",
+  "description": "Prevenzione e sicurezza urbana",
+  "weight": 1
+ },
+ {
+  "wp": 3448,
+  "name": "Eventi",
+  "slug": "eventi",
+  "description": "Fiere, concerti, manifestazioni",
+  "weight": 2
+ },
+ {
+  "wp": 105894,
+  "name": "Territorio",
+  "slug": "territorio",
+  "description": "Parma e provincia",
+  "weight": 3
+ },
+ {
+  "wp": 3283,
+  "name": "Lavoro",
+  "slug": "lavoro",
+  "description": "Formazione e opportunità",
+  "weight": 4
+ },
+ {
+  "wp": 426011,
+  "name": "Web TV",
+  "slug": "web-tv",
+  "description": "Video della redazione",
+  "weight": 5
+ }
+]

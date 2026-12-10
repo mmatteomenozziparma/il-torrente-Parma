@@ -1,0 +1,15 @@
+name: 'Il Torrente – Migrazione'
+type: module
+description: 'Importa in Drupal i contenuti del sito Laravel de Il Torrente (JSON:API o file di torrente:export-drupal).'
+core_version_requirement: ^10.3 || ^11
+package: Migration
+dependencies:
+  - drupal:migrate
+  - drupal:node
+  - drupal:taxonomy
+  - drupal:media
+  - drupal:link
+  - drupal:path
+  - migrate_plus:migrate_plus
+  - migrate_tools:migrate_tools
+  - migrate_file:migrate_file

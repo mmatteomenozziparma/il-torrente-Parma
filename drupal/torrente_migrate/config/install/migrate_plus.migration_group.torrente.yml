@@ -1,0 +1,12 @@
+id: torrente
+label: 'Il Torrente'
+description: 'Contenuti importati dal sito Laravel de Il Torrente.'
+source_type: 'JSON:API'
+shared_configuration:
+  source:
+    plugin: url
+    # "file" legge i JSON esportati; per leggere dal sito live usare "http"
+    # e urls: https://DOMINIO/jsonapi/node/article (con paginazione page[offset]).
+    data_fetcher_plugin: file
+    data_parser_plugin: json
+    item_selector: data

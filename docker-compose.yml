@@ -1,0 +1,40 @@
+# Avvio rapido in produzione (dietro un reverse proxy con HTTPS, es. Caddy/Traefik/Nginx).
+# Segreti: in un file .env.production NON versionato (vedi DEPLOY.md).
+services:
+  app:
+    build: .
+    image: il-torrente:latest
+    restart: unless-stopped
+    env_file: .env.production
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - storage:/var/www/html/storage
+    depends_on:
+      db:
+        condition: service_healthy
+    read_only: false
+    security_opt:
+      - no-new-privileges:true
+
+  db:
+    image: mariadb:11
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${DB_DATABASE:-il_torrente}
+      MARIADB_USER: ${DB_USERNAME:-il_torrente}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?imposta DB_PASSWORD}
+      MARIADB_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      retries: 10
+
+volumes:
+  storage:
+  db:

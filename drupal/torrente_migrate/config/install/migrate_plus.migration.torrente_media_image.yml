@@ -1,0 +1,34 @@
+id: torrente_media_image
+label: 'Immagini (media)'
+migration_group: torrente
+source:
+  urls:
+    - 'private://torrente/media--image.json'
+  ids:
+    id: { type: string }
+  fields:
+    - { name: id, selector: id }
+    - { name: name, selector: attributes/name }
+    - { name: url, selector: attributes/field_media_url }
+    - { name: alt, selector: attributes/field_media_alt }
+  constants:
+    destination_dir: 'public://torrente/'
+process:
+  uuid: id
+  name: name
+  _filename:
+    plugin: callback
+    callable: basename
+    source: url
+  _destination:
+    plugin: concat
+    source: [constants/destination_dir, '@_filename']
+  field_media_image/target_id:
+    plugin: file_import
+    source: url
+    destination: '@_destination'
+    reuse: true
+  field_media_image/alt: alt
+destination:
+  plugin: 'entity:media'
+  default_bundle: image
