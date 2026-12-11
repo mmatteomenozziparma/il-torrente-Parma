@@ -132,8 +132,21 @@ Email e password dell'amministratore sono nel file
 ## Traduzione automatica nelle lingue del menu
 
 Quando un lettore sceglie una lingua dal menu, il sito traduce subito
-l'interfaccia (menu, pulsanti, messaggi). Per i testi di articoli e pagine ci
-sono due livelli, e il primo funziona appena carichi lo zip.
+l'interfaccia (menu, pulsanti, messaggi) e mostra gli articoli in quella lingua.
+
+**Già tradotto nello zip.** I 32 articoli, la pagina Chi siamo e le descrizioni
+delle categorie sono già tradotti in inglese, francese, tedesco, spagnolo,
+cinese, giapponese e arabo. Funziona in qualsiasi browser, anche sui telefoni,
+senza chiavi né configurazione. In cima a ogni articolo tradotto compare
+l'avviso "Traduzione automatica dall'italiano. Il testo originale fa fede".
+Privacy e Cookie policy restano in italiano, perché sono testi legali.
+
+Se in redazione modifichi un articolo in italiano, la vecchia traduzione non
+viene più mostrata: chi legge in un'altra lingua vede il testo aggiornato,
+tradotto come descritto qui sotto.
+
+Per gli articoli che scriverete da ora in poi ci sono due livelli, e il primo
+funziona appena carichi lo zip.
 
 **1. Senza configurare niente: il traduttore del browser.**
 - I testi ancora in italiano vengono tradotti dal vivo dal traduttore
