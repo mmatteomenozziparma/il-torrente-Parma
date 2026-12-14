@@ -11,23 +11,13 @@ source:
     - { name: name, selector: attributes/name }
     - { name: url, selector: attributes/field_media_url }
     - { name: alt, selector: attributes/field_media_alt }
-  constants:
-    destination_dir: 'public://torrente/'
 process:
   uuid: id
   name: name
-  _filename:
-    plugin: callback
-    callable: basename
-    source: url
-  _destination:
-    plugin: concat
-    source: [constants/destination_dir, '@_filename']
   field_media_image/target_id:
-    plugin: file_import
+    plugin: torrente_file_import
     source: url
-    destination: '@_destination'
-    reuse: true
+    destination: 'public://torrente/'
   field_media_image/alt: alt
 destination:
   plugin: 'entity:media'

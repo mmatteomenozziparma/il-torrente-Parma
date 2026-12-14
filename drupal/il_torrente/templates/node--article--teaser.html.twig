@@ -1,0 +1,12 @@
+<article{{ attributes.addClass('card', 'news-card') }}>
+  {{ content.field_image }}
+  <div{{ content_attributes.addClass('card__body') }}>
+    {{ content.field_category }}
+    {{ title_prefix }}
+    <h2{{ title_attributes.addClass('card__title') }}><a href="{{ url }}" rel="bookmark">{{ label }}</a></h2>
+    {{ title_suffix }}
+    <div class="meta">{{ date }}</div>
+    <div class="card__summary">{{ content.body }}</div>
+    {{ content|without('field_image', 'field_category', 'body') }}
+  </div>
+</article>

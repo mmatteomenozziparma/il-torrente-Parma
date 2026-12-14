@@ -1,0 +1,18 @@
+langcode: it
+status: true
+dependencies:
+  theme:
+  - il_torrente
+  module:
+  - system
+id: il_torrente_messages
+theme: il_torrente
+region: highlighted
+weight: 0
+plugin: system_messages_block
+settings:
+  id: system_messages_block
+  label: messages
+  label_display: '0'
+  provider: system
+visibility: {}

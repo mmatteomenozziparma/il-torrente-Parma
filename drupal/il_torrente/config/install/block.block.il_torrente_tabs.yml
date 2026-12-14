@@ -1,0 +1,18 @@
+langcode: it
+status: true
+dependencies:
+  theme:
+  - il_torrente
+id: il_torrente_tabs
+theme: il_torrente
+region: content
+weight: -5
+plugin: local_tasks_block
+settings:
+  id: local_tasks_block
+  label: tabs
+  label_display: '0'
+  provider: core
+  primary: true
+  secondary: true
+visibility: {}
