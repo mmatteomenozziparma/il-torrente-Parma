@@ -29,6 +29,10 @@ Ci sono due strade per leggere i contenuti:
 6. Se i PDF hanno indirizzi locali (`APP_URL`), tieni acceso il sito Laravel (`php artisan serve`) durante l'importazione.
 7. Lancia `drush migrate:import --group=torrente` e controlla con `drush migrate:status --group=torrente`.
 
-Vengono importati solo gli originali in italiano: le traduzioni (`translation_of`) non sono ancora incluse.
+Vengono importati solo gli originali in italiano per scelta progettuale: le traduzioni (`translation_of`) non vanno duplicate nel database. Per la visualizzazione multilingue vedere il modulo torrente_translate.
 
 I commenti e gli utenti non sono inclusi di proposito: contengono dati personali e vanno migrati solo dopo aver deciso con chi gestisce la privacy come informare gli iscritti.
+
+
+## Traduzione automatica da menu (14/12/2026)
+Originali in italiano; nessuna duplicazione dei nodi. Modulo `drupal/torrente_translate` predisposto per proxy commerciale GTranslate, disattivato per default. Il cambio lingua deve aprire direttamente la pagina tradotta. Prima dell'attivazione: censire provider, ruoli e DPA ove applicabile, trasferimenti, retention/cache, tracciamenti, diritti sulle opere, DNS e TLS. Tradurre esclusivamente pagine pubbliche autorizzate; escludere account, form, commenti, sessioni, bozze, API, fonti e file privati anche lato proxy (il blocco Drupal non è un firewall). Verificare assenza di chiamate preventive dal menu originale, consenso ove richiesto, ritorno italiano, persistenza lingua, accessibilità, cache e propagazione rettifiche. Non dichiarare attivo o conforme prima del collaudo. Guida: `drupal/torrente_translate/README.md`.
