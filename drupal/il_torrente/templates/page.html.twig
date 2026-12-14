@@ -1,0 +1,23 @@
+<header class="masthead">
+  <div class="wrap masthead__inner">
+    <a class="brand" href="{{ front_page }}" rel="home">
+      <span class="brand__logo" aria-hidden="true">T</span>
+      <span class="brand__text">
+        <span class="brand__name">Il Torrente</span>
+        <span class="brand__tagline">Parma e Reggio Emilia</span>
+      </span>
+    </a>
+    {{ page.header }}
+    <div class="mainnav">{{ page.primary_menu }}</div>
+  </div>
+</header>
+<main id="main-content" tabindex="-1" class="wrap main">
+  {{ page.highlighted }}
+  {{ page.content }}
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <a href="{{ front_page }}">Il Torrente</a>
+    {{ page.footer }}
+  </div>
+</footer>

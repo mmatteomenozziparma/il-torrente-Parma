@@ -1,0 +1,15 @@
+name: Il Torrente
+type: theme
+description: 'Tema editoriale per Parma e Reggio Emilia.'
+core_version_requirement: ^10.3 || ^11
+base theme: false
+dependencies:
+  - drupal:block
+libraries:
+  - il_torrente/global
+regions:
+  header: Testata
+  primary_menu: Navigazione
+  highlighted: Avvisi
+  content: Contenuto
+  footer: Piè di pagina
