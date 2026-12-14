@@ -1,0 +1,18 @@
+langcode: it
+status: true
+dependencies:
+  theme:
+  - il_torrente
+  module:
+  - system
+id: il_torrente_content
+theme: il_torrente
+region: content
+weight: 0
+plugin: system_main_block
+settings:
+  id: system_main_block
+  label: content
+  label_display: '0'
+  provider: system
+visibility: {}

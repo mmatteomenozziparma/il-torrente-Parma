@@ -24,4 +24,13 @@ class ExtractIdsFromRefs extends ProcessPluginBase
 
         return array_values(array_filter(array_map(fn ($ref) => is_array($ref) ? ($ref['id'] ?? null) : null, $value)));
     }
+
+    /**
+     * La lista restituita va passata elemento per elemento ai plugin successivi
+     * (es. migration_lookup), non come un unico ID composto.
+     */
+    public function multiple(): bool
+    {
+        return true;
+    }
 }

@@ -1,0 +1,23 @@
+langcode: it
+status: true
+dependencies:
+  theme:
+  - il_torrente
+  module:
+  - system
+  config:
+  - system.menu.main
+id: il_torrente_navigation
+theme: il_torrente
+region: primary_menu
+weight: 0
+plugin: system_menu_block:main
+settings:
+  id: system_menu_block:main
+  label: navigation
+  label_display: '0'
+  provider: system
+  level: 1
+  depth: 1
+  expand_all_items: false
+visibility: {}

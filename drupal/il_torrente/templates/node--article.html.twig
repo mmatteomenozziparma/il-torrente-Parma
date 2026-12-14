@@ -1,0 +1,16 @@
+<article{{ attributes.addClass('article') }}>
+  {{ title_prefix }}
+  {% if not page and label %}
+    <h2{{ title_attributes }}><a href="{{ url }}" rel="bookmark">{{ label }}</a></h2>
+  {% endif %}
+  {{ title_suffix }}
+  {% if display_submitted %}
+    <div class="meta"{{ author_attributes }}>{{ author_name }} · {{ date }}{{ metadata }}</div>
+  {% endif %}
+  <div{{ content_attributes }}>
+    {{ content.field_category }}
+    {% if content.field_image %}<div class="article__image">{{ content.field_image }}</div>{% endif %}
+    <div class="prose">{{ content.body }}</div>
+    {{ content|without('field_category', 'field_image', 'body') }}
+  </div>
+</article>

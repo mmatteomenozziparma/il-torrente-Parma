@@ -19,12 +19,16 @@ Ci sono due strade per leggere i contenuti:
 1. **API live**: il sito Laravel espone `/jsonapi/...` con la stessa forma del modulo JSON:API di Drupal (`node--article`, `taxonomy_term--tags`, ecc.).
 2. **File**: `php artisan torrente:export-drupal` scrive i JSON in `storage/app/drupal-export/`.
 
-## Passi
+## Passi (Drupal 11)
 
-1. Su Drupal 10.3+ o 11 installa i moduli contrib `migrate_plus`, `migrate_tools` e `migrate_file` (`composer require drupal/migrate_plus drupal/migrate_tools drupal/migrate_file`).
-2. Crea i campi sul tipo **article**: `field_category` e `field_tags` (riferimento a termini), `field_image` (riferimento a media image), `field_document` (riferimento a media document), `field_video` e `field_source` (link), `field_byline` (testo semplice).
-3. Copia `drupal/torrente_migrate` in `web/modules/custom/` e abilitalo (`drush en torrente_migrate`).
-4. Copia i file esportati in `private://torrente/` (oppure cambia `urls` e `data_fetcher_plugin: http` nel gruppo per leggere l'API live).
-5. Lancia `drush migrate:import --group=torrente` e controlla con `drush migrate:status --group=torrente`.
+1. Installa i moduli contrib: `composer require drush/drush drupal/migrate_plus drupal/migrate_tools`. Il modulo `migrate_file` non serve più: i file li scarica il plugin `torrente_file_import` incluso in `torrente_migrate`.
+2. Su un sito installato con la recipe `standard`, aggiungi i tipi di contenuto con le recipe core: `drush recipe core/recipes/page_content_type`, poi `article_tags`, `article_comment`, `image_media_type`, `document_media_type`, `local_video_media_type`.
+3. Crea il vocabolario **category** e i campi dell'articolo (`field_category`, `field_tags`, `field_image` e `field_document` come riferimenti a Media, `field_video`, `field_source`, `field_byline`): `drush php:script /percorso/drupal/prepara-campi.php`. Lo script sostituisce il campo immagine `field_image` delle recipe con un riferimento a Media.
+4. Imposta `$settings['file_private_path']` in `settings.php`, esporta i contenuti con `php artisan torrente:export-drupal` e copia i JSON di `storage/app/drupal-export/` nella cartella privata, sotto `torrente/` (cioè `private://torrente/`). In alternativa cambia `urls` e `data_fetcher_plugin: http` nel gruppo per leggere l'API live.
+5. Copia `drupal/torrente_migrate` in `web/modules/custom/` e abilitalo (`drush en torrente_migrate`).
+6. Se i PDF hanno indirizzi locali (`APP_URL`), tieni acceso il sito Laravel (`php artisan serve`) durante l'importazione.
+7. Lancia `drush migrate:import --group=torrente` e controlla con `drush migrate:status --group=torrente`.
+
+Vengono importati solo gli originali in italiano: le traduzioni (`translation_of`) non sono ancora incluse.
 
 I commenti e gli utenti non sono inclusi di proposito: contengono dati personali e vanno migrati solo dopo aver deciso con chi gestisce la privacy come informare gli iscritti.
