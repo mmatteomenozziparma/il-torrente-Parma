@@ -12,7 +12,13 @@ use Throwable;
 class DeepL
 {
     /** Codici della lingua di arrivo per DeepL a partire dalle lingue del sito. */
-    private const TARGETS = ['en' => 'EN-GB', 'fr' => 'FR', 'de' => 'DE', 'es' => 'ES', 'zh' => 'ZH-HANS', 'ja' => 'JA', 'ar' => 'AR', 'it' => 'IT'];
+    private const TARGETS = ['en' => 'EN-GB', 'fr' => 'FR', 'de' => 'DE', 'es' => 'ES', 'zh' => 'ZH-HANS', 'ja' => 'JA', 'ar' => 'AR', 'ro' => 'RO', 'it' => 'IT'];
+
+    /** Albanese e serbo non sono tra le lingue di DeepL: per loro restano le traduzioni già pronte. */
+    public static function supports(string $locale): bool
+    {
+        return isset(self::TARGETS[$locale]);
+    }
 
     public static function enabled(): bool
     {

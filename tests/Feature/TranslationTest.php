@@ -86,8 +86,10 @@ class TranslationTest extends TestCase
         $translator = app(NodeTranslator::class);
 
         $done = $translator->translateAll($source);
-        $this->assertCount(7, array_filter($done));
-        $this->assertSame(7, $source->translations()->count());
+        // DeepL non copre albanese e serbo: restano quelle già pronte o il traduttore del browser.
+        $this->assertCount(8, array_filter($done));
+        $this->assertSame(8, $source->translations()->count());
+        $this->assertArrayNotHasKey('sq', $done);
 
         $source->update(['title' => 'Titolo nuovo']);
         $this->assertTrue($translator->needsTranslation($source->fresh(), 'fr'));
@@ -116,12 +118,13 @@ class TranslationTest extends TestCase
     {
         config(['torrente.deepl.key' => 'k']);
         Http::fake(['api.deepl.com/*' => Http::response(['translations' => [
-            ['text' => 'Title'], ['text' => 'Summary'], ['text' => '<p>Ok</p><script>alert(1)</script>'],
+            ['text' => 'Title'], ['text' => 'Summary'], ['text' => '<p>Ok</p><script>alert(1)</script>'], ['text' => '<p>Facile</p><script>alert(2)</script>'],
         ]])]);
         $source = Node::articles()->where('slug', 'il-bianco-e-il-nero')->firstOrFail();
 
         $t = app(NodeTranslator::class)->translate($source, 'en');
         $this->assertStringNotContainsString('<script', $t->body);
+        $this->assertStringNotContainsString('<script', $t->easy_body);
     }
 
     public function test_proper_names_are_protected_from_translation(): void

@@ -20,6 +20,10 @@
 ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
 @endpush
 @section('content')
+@php
+    $hasEasy = filled($article->easy_body);
+    $easy = $hasEasy && request()->query('versione') === 'facile';
+@endphp
 <article class="article" lang="{{ $article->displayLangcode() }}">
     <header class="article__head">
         @include('partials.kicker', ['article' => $article])
@@ -27,6 +31,12 @@
         @if ($article->summary)<p class="article__summary" {{ $article->liveTranslate() }}>{{ $article->summary }}</p>@endif
         @include('partials.meta', ['article' => $article, 'withByline' => true])
         @include('partials.translation-note', ['node' => $article])
+        @if ($hasEasy)
+            <nav class="reading-mode" aria-label="{{ __('Versione del testo') }}">
+                <a href="{{ $article->url() }}" @if (! $easy) aria-current="page" @endif>{{ __('Versione completa') }}</a>
+                <a href="{{ $article->url() }}?versione=facile" rel="nofollow" @if ($easy) aria-current="page" @endif>📖 {{ __('Facile da leggere') }}</a>
+            </nav>
+        @endif
     </header>
 
     @if ($article->youtubeId())
@@ -43,10 +53,17 @@
         </p>
     @endif
 
-    <div class="prose" {{ $article->liveTranslate() }}>
-        {{-- Il corpo è già filtrato da App\Support\HtmlSanitizer al salvataggio. --}}
-        {!! $article->body !!}
-    </div>
+    @if ($easy)
+        <div class="prose prose--easy" {{ $article->liveTranslate() }}>
+            {{-- Anche la versione facile è filtrata da App\Support\HtmlSanitizer al salvataggio. --}}
+            {!! $article->easy_body !!}
+        </div>
+    @else
+        <div class="prose" {{ $article->liveTranslate() }}>
+            {{-- Il corpo è già filtrato da App\Support\HtmlSanitizer al salvataggio. --}}
+            {!! $article->body !!}
+        </div>
+    @endif
 
     @if ($article->source_url)
         <p class="source"><strong>{{ __('Fonte') }}:</strong>

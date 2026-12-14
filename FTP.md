@@ -136,10 +136,19 @@ l'interfaccia (menu, pulsanti, messaggi) e mostra gli articoli in quella lingua.
 
 **Già tradotto nello zip.** I 32 articoli, la pagina Chi siamo e le descrizioni
 delle categorie sono già tradotti in inglese, francese, tedesco, spagnolo,
-cinese, giapponese e arabo. Funziona in qualsiasi browser, anche sui telefoni,
+cinese, giapponese, arabo, rumeno, albanese e serbo (in alfabeto cirillico e in
+alfabeto latino). Funziona in qualsiasi browser, anche sui telefoni,
 senza chiavi né configurazione. In cima a ogni articolo tradotto compare
 l'avviso "Traduzione automatica dall'italiano. Il testo originale fa fede".
 Privacy e Cookie policy restano in italiano, perché sono testi legali.
+
+**Versione facile da leggere.** Sotto il titolo di ogni articolo con un testo
+vero ci sono due pulsanti: **Versione completa** e **📖 Facile da leggere**. La
+versione facile usa frasi brevi, parole comuni e caratteri più grandi. Nello zip
+c'è per 21 articoli, in tutte le 12 lingue. Gli 11 articoli di esempio non
+l'hanno, quindi il pulsante non compare. In redazione la trovi nel campo
+"Versione facile da leggere" sotto il testo dell'articolo: se lo lasci vuoto,
+il pulsante non viene mostrato.
 
 Se in redazione modifichi un articolo in italiano, la vecchia traduzione non
 viene più mostrata: chi legge in un'altra lingua vede il testo aggiornato,
@@ -167,13 +176,16 @@ funziona appena carichi lo zip.
 - Nel `.env` scrivi `DEEPL_API_KEY=la-tua-chiave` e ricarica il file via FTP.
 
 Da quel momento:
-- ogni articolo salvato in redazione viene tradotto in tutte le lingue;
+- ogni articolo salvato in redazione viene tradotto in tutte le lingue
+  (anche la versione facile, se c'è); albanese e serbo non sono offerti da
+  DeepL, quindi per i nuovi articoli in queste due lingue resta il traduttore
+  del browser;
 - i contenuti mancanti si traducono alla prima visita;
 - il pulsante **Traduci i contenuti mancanti** in redazione traduce tutto
   l'archivio.
 
-Il piano gratuito copre 500.000 caratteri al mese, e tutto il giornale di oggi
-in 7 lingue ne usa circa 400.000. Nomi come Lavagetto, Street Tutor e
+Il piano gratuito copre 500.000 caratteri al mese. Gli articoli di oggi sono
+già tradotti nello zip, quindi la chiave serve solo per quelli nuovi. Nomi come Lavagetto, Street Tutor e
 Oltretorrente non vengono tradotti.
 
 ## Accesso dei lettori per commentare

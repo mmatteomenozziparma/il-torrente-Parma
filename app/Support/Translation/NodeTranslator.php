@@ -12,14 +12,20 @@ class NodeTranslator
 {
     public function __construct(private DeepL $deepl) {}
 
-    /** @return list<string> lingue del sito diverse da quella dell'originale */
+    /** @return list<string> lingue del sito, diverse da quella dell'originale, che DeepL sa tradurre */
     public static function targetLocales(Node $source): array
     {
-        return array_values(array_diff(array_keys(config('torrente.locales')), [$source->getAttributes()['langcode'] ?? 'it']));
+        return array_values(array_filter(
+            array_diff(array_keys(config('torrente.locales')), [$source->getAttributes()['langcode'] ?? 'it']),
+            fn (string $locale) => DeepL::supports($locale),
+        ));
     }
 
     public function needsTranslation(Node $source, string $locale): bool
     {
+        if (! DeepL::supports($locale)) {
+            return false;
+        }
         $existing = $this->existing($source, $locale);
 
         return ! $existing || ($existing->translated_by !== null && $existing->source_hash !== $source->sourceHash());

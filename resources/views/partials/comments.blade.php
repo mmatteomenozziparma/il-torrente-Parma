@@ -5,7 +5,7 @@
         <article class="comment" id="commento-{{ $c->id }}">
             <header>
                 <strong>{{ $c->user->name }}</strong>
-                <time datetime="{{ $c->created_at->toAtomString() }}">{{ $c->created_at->locale(app()->getLocale())->isoFormat('D MMMM YYYY, HH:mm') }}</time>
+                <time datetime="{{ $c->created_at->toAtomString() }}">{{ $c->created_at->locale(config('torrente.locales.'.app()->getLocale().'.date', app()->getLocale()))->isoFormat('D MMMM YYYY, HH:mm') }}</time>
             </header>
             <p>{!! nl2br(e($c->body)) !!}</p>
         </article>
