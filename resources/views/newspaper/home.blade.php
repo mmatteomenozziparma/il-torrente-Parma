@@ -37,7 +37,7 @@
             <h2>🔥 {{ __('Ultim’ora') }}</h2>
             <ol class="breaking">
                 @foreach ($breaking as $a)
-                    <li><time datetime="{{ $a->published_at?->toAtomString() }}">{{ $a->published_at?->locale(app()->getLocale())->isoFormat('D MMM') }}</time>
+                    <li><time datetime="{{ $a->published_at?->toAtomString() }}">{{ $a->published_at?->locale(config('torrente.locales.'.app()->getLocale().'.date', app()->getLocale()))->isoFormat('D MMM') }}</time>
                         <a href="{{ $a->url() }}" {{ $a->liveTranslate() }}>{{ $a->title }}</a></li>
                 @endforeach
             </ol>

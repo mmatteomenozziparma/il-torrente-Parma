@@ -25,7 +25,7 @@ return [
         'ar' => ['label' => 'العربية', 'dir' => 'rtl'],
         'ro' => ['label' => 'Română', 'dir' => 'ltr'],
         'sq' => ['label' => 'Shqip', 'dir' => 'ltr'],
-        'sr' => ['label' => 'Српски', 'dir' => 'ltr'],
+        'sr' => ['label' => 'Српски', 'dir' => 'ltr', 'date' => 'sr_Cyrl'],
         'sr-Latn' => ['label' => 'Srpski (latinica)', 'dir' => 'ltr'],
     ],
 
