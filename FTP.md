@@ -243,7 +243,7 @@ tracciamento di terze parti.
 
 | Sintomo | Causa probabile | Cosa fare |
 |---|---|---|
-| Errore 500 su tutte le pagine | permessi o versione PHP | controlla il punto 4 e che PHP sia 8.3 o più recente (pannello hosting) |
+| Errore 500 su tutte le pagine | permessi o versione PHP | controlla il punto 4 e che PHP sia 8.6 o più recente (pannello hosting) |
 | "could not find driver" | manca `pdo_sqlite` | attivala nel pannello PHP dell'hosting |
 | Login che non resta attivo | `SESSION_SECURE_COOKIE=true` su un sito in http | metti `false` oppure attiva https |
 | Pagine senza stile, link a `/public/...` | `APP_URL` sbagliato | correggi `APP_URL` nel `.env` e ricaricalo |
