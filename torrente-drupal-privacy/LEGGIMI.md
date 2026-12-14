@@ -51,3 +51,7 @@ Riferimenti: https://www.drupal.org/project/klaro ; https://www.drupal.org/docs/
 ## Nota sul repository
 
 La radice di questa repository contiene il progetto Laravel sorgente e i componenti per la migrazione Drupal. Copiare esclusivamente questa cartella nel progetto Drupal DDEV effettivo, non l'intera repository Laravel. La documentazione tecnica replicabile è nella sottocartella docs. I master aziendali, le approvazioni e le evidenze rimangono nel Drive ad accesso riservato. Non pubblicare dati aziendali riservati in questa repository pubblica.
+
+
+## Traduzione automatica da menu (14/12/2026)
+Originali in italiano; nessuna duplicazione dei nodi. Modulo `drupal/torrente_translate` predisposto per proxy commerciale GTranslate, disattivato per default. Il cambio lingua deve aprire direttamente la pagina tradotta. Prima dell'attivazione: censire provider, ruoli e DPA ove applicabile, trasferimenti, retention/cache, tracciamenti, diritti sulle opere, DNS e TLS. Tradurre esclusivamente pagine pubbliche autorizzate; escludere account, form, commenti, sessioni, bozze, API, fonti e file privati anche lato proxy (il blocco Drupal non è un firewall). Verificare assenza di chiamate preventive dal menu originale, consenso ove richiesto, ritorno italiano, persistenza lingua, accessibilità, cache e propagazione rettifiche. Non dichiarare attivo o conforme prima del collaudo. Guida: `drupal/torrente_translate/README.md`.
