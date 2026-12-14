@@ -38,6 +38,9 @@ class NodeForm
                 RichEditor::make('body')->label('Testo')
                     ->toolbarButtons([['bold', 'italic', 'underline', 'strike', 'link'], ['h2', 'h3', 'blockquote', 'bulletList', 'orderedList'], ['undo', 'redo']])
                     ->helperText('Il testo viene ripulito automaticamente (niente script o codice incorporato).'),
+                RichEditor::make('easy_body')->label('Versione facile da leggere')
+                    ->toolbarButtons([['bold', 'link'], ['h3', 'bulletList'], ['undo', 'redo']])
+                    ->helperText('Facoltativa. Frasi brevi, parole di tutti i giorni, un\'idea per frase. Sulla pagina compare il pulsante «Facile da leggere».'),
             ]),
             Section::make('Pubblicazione')->columnSpan(1)->schema([
                 Toggle::make('status')->label('Pubblicato')->default(false),

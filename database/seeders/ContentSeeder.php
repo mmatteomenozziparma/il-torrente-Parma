@@ -117,7 +117,29 @@ class ContentSeeder extends Seeder
             }
         });
 
+        foreach ($this->easyTexts($dir, 'it') as $slug => $html) {
+            Node::query()->originals()->where('type', Node::TYPE_ARTICLE)->where('slug', $slug)->first()
+                ?->forceFill(['easy_body' => $html])->save();
+        }
+
         $this->importTranslations($dir);
+    }
+
+    /**
+     * Versioni "facili da leggere" in database/content/easy/<lingua>.html: una <section id="a-<slug>">
+     * per articolo con il testo semplificato.
+     *
+     * @return array<string,string> slug => HTML
+     */
+    private function easyTexts(string $dir, string $locale): array
+    {
+        $file = "$dir/easy/$locale.html";
+        if (! is_file($file)) {
+            return [];
+        }
+        preg_match_all('~<section id="a-([a-z0-9-]+)">(.*?)</section>~s', (string) file_get_contents($file), $m, PREG_SET_ORDER);
+
+        return collect($m)->mapWithKeys(fn ($s) => [$s[1] => trim($s[2])])->all();
     }
 
     /**
@@ -132,6 +154,7 @@ class ContentSeeder extends Seeder
             if ($locale === 'it' || ! array_key_exists($locale, config('torrente.locales'))) {
                 continue;
             }
+            $easy = $this->easyTexts($dir, $locale);
             preg_match_all('~<section id="([ap])-([a-z0-9-]+)">\s*<h1>(.*?)</h1>\s*<p class="summary">(.*?)</p>\s*<div class="body">(.*?)</div>\s*</section>~s',
                 (string) file_get_contents($file), $sections, PREG_SET_ORDER);
 
@@ -152,6 +175,7 @@ class ContentSeeder extends Seeder
                     'title' => html_entity_decode(strip_tags($title), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
                     'summary' => html_entity_decode(strip_tags($summary), ENT_QUOTES | ENT_HTML5, 'UTF-8') ?: null,
                     'body' => trim($body),
+                    'easy_body' => $kind === 'a' ? ($easy[$slug] ?? null) : null,
                     'body_format' => 'basic_html',
                     'status' => $source->status,
                     'comment_status' => 'closed',

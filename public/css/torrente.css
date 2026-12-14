@@ -215,3 +215,11 @@ a:hover { color: var(--red); }
 .live-tr[hidden] { display: none; }
 .button--small { padding: 6px 12px; font-size: .9rem; }
 .live-tr button[hidden] { display: none; }
+/* Versione completa / facile da leggere */
+.reading-mode { display: inline-flex; gap: 4px; margin: 14px 0 0; padding: 4px; border-radius: 999px; background: var(--soft, #f3f5f8); }
+.reading-mode a { padding: 7px 16px; border-radius: 999px; font-weight: 700; font-size: .95rem; color: var(--navy); text-decoration: none; }
+.reading-mode a[aria-current="page"] { background: var(--navy); color: #fff; }
+.reading-mode a:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+.prose--easy { font-family: var(--font); font-size: 1.3rem; line-height: 1.8; }
+.prose--easy p { margin: 0 0 1.1em; }
+.prose--easy li { margin-bottom: .5em; }

@@ -40,11 +40,13 @@ class Node extends Model
 
     protected static function booted(): void
     {
-        // Il corpo viene ripulito a ogni salvataggio: niente script, iframe o attributi on*.
+        // Il corpo (e la versione facile) viene ripulito a ogni salvataggio: niente script, iframe o attributi on*.
         static::saving(function (Node $node) {
-            $body = $node->getAttributes()['body'] ?? null;
-            if ($node->isDirty('body') && $body !== null) {
-                $node->body = HtmlSanitizer::clean($body);
+            foreach (['body', 'easy_body'] as $field) {
+                $html = $node->getAttributes()[$field] ?? null;
+                if ($node->isDirty($field) && $html !== null) {
+                    $node->{$field} = HtmlSanitizer::clean($html);
+                }
             }
         });
 
@@ -57,7 +59,7 @@ class Node extends Model
     }
 
     /** Campi che cambiano da una lingua all'altra; il resto (immagini, categorie, commenti) è dell'originale. */
-    public const TRANSLATABLE = ['title', 'summary', 'body'];
+    public const TRANSLATABLE = ['title', 'summary', 'body', 'easy_body'];
 
     /**
      * Se è stata caricata la traduzione nella lingua corrente (scope localized), titolo,

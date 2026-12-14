@@ -32,6 +32,7 @@ class JsonApiSerializer
                 'sticky' => $n->sticky,
                 'path' => ['alias' => parse_url($n->url(), PHP_URL_PATH), 'langcode' => $n->langcode],
                 'body' => ['value' => $n->body, 'format' => $n->body_format, 'summary' => $n->summary],
+                'field_easy_body' => $n->easy_body ? ['value' => $n->easy_body, 'format' => $n->body_format] : null,
                 'field_byline' => $n->byline,
                 'field_video' => $n->video_url ? ['uri' => $n->video_url] : null,
                 'field_source' => $n->source_url ? ['uri' => $n->source_url, 'title' => $n->source_name] : null,

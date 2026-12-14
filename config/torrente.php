@@ -23,6 +23,10 @@ return [
         'zh' => ['label' => '中文', 'dir' => 'ltr'],
         'ja' => ['label' => '日本語', 'dir' => 'ltr'],
         'ar' => ['label' => 'العربية', 'dir' => 'rtl'],
+        'ro' => ['label' => 'Română', 'dir' => 'ltr'],
+        'sq' => ['label' => 'Shqip', 'dir' => 'ltr'],
+        'sr' => ['label' => 'Српски', 'dir' => 'ltr'],
+        'sr-Latn' => ['label' => 'Srpski (latinica)', 'dir' => 'ltr'],
     ],
 
     /* Provider di accesso per i commenti (attivi solo se configurati nel .env). */
