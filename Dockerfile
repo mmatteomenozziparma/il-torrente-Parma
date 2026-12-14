@@ -6,7 +6,7 @@ RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-in
 COPY . .
 RUN composer dump-autoload --optimize --classmap-authoritative --no-dev
 
-FROM php:8.3-fpm-alpine
+FROM php:8.6-fpm-alpine
 RUN apk add --no-cache nginx supervisor icu-libs libzip sqlite-libs libpng \
  && apk add --no-cache --virtual .build icu-dev libzip-dev sqlite-dev libpng-dev $PHPIZE_DEPS \
  && docker-php-ext-install -j"$(nproc)" intl zip pdo_mysql pdo_sqlite opcache gd bcmath \

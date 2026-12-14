@@ -29,7 +29,7 @@ L'avvio si blocca da solo se manca `APP_KEY` o se `APP_DEBUG=true` in produzione
 ## B. Server classico (VPS, Forge, Ploi, hosting con SSH)
 
 - Document root su `public/` (mai sulla cartella principale).
-- PHP 8.3+ con OPcache, `expose_php=Off`, `display_errors=Off`.
+- PHP 8.6+ con OPcache, `expose_php=Off`, `display_errors=Off`.
 - Copia `.env.example` in `.env`, compila i segreti, `chmod 600 .env`.
 - Primo avvio: `php artisan key:generate`, `php artisan migrate --seed --force`, `php artisan torrente:create-admin ...`.
 - Ogni aggiornamento: `./deploy.sh` (controlla `APP_ENV`/`APP_DEBUG`, installa senza dipendenze di sviluppo, verifica le vulnerabilità note, migra, ottimizza).

@@ -10,7 +10,7 @@
     ],
     "license": "proprietary",
     "require": {
-        "php": "^8.3",
+        "php": "^8.6",
         "filament/filament": "^5.12",
         "laravel/framework": "^13.17",
         "laravel/socialite": "^5.33",
@@ -27,7 +27,7 @@
         "laravel/pint": "^1.27",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.6",
-        "phpunit/phpunit": "^12.5.12"
+        "phpunit/phpunit": "^13.5"
     },
     "autoload": {
         "psr-4": {
@@ -92,7 +92,7 @@
             "php-http/discovery": true
         },
         "platform": {
-            "php": "8.3.6"
+            "php": "8.6.0"
         }
     },
     "minimum-stability": "stable",

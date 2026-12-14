@@ -1,6 +1,6 @@
 # Il Torrente
 
-Il giornale online de **Il Torrente** (notizie da Parma, Reggio Emilia e provincia), ricostruito in **PHP 8.3 / Laravel 13** a partire dal prototipo su WordPress.com (`prova3055.wordpress.com`).
+Il giornale online de **Il Torrente** (notizie da Parma, Reggio Emilia e provincia), ricostruito in **PHP 8.6 / Laravel 13** a partire dal prototipo su WordPress.com (`prova3055.wordpress.com`).
 
 ## Cosa c'è
 
@@ -20,7 +20,7 @@ Il modello dati ricalca quello di Drupal: nodi `article`/`page`, vocabolari `cat
 
 ## Avvio in locale
 
-Requisiti: PHP 8.3+ con le estensioni `intl`, `pdo_sqlite`, `zip`, `gd`, e Composer.
+Requisiti: PHP 8.6+ con le estensioni `intl`, `pdo_sqlite`, `zip`, `gd`, e Composer.
 
 ```bash
 composer install
