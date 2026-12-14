@@ -25,3 +25,7 @@ Tutti gli esiti iniziali NON ESEGUITI. Non equivale a certificazione.
 | D21 | ROPA, fornitori, DPIA, IA, approvazione | NON ESEGUITO |
 Scheda prova: URL/ambiente/versione, data, tester, prerequisiti, atteso, osservato, esito OK/KO/N.A./non eseguito, evidenza depurata, gravità, azione, responsabile, scadenza, retest. N.A. motivato.
 NO-GO per tracciamento illecito, accesso indebito, informative essenziali assenti, vulnerabilità critica o rischio elevato non gestito. GO solo su evidenze e approvazione del titolare. Conservare verbali ed evidenze nel fascicolo riservato.
+
+
+## Traduzione automatica da menu (14/12/2026)
+Originali in italiano; nessuna duplicazione dei nodi. Modulo `drupal/torrente_translate` predisposto per proxy commerciale GTranslate, disattivato per default. Il cambio lingua deve aprire direttamente la pagina tradotta. Prima dell'attivazione: censire provider, ruoli e DPA ove applicabile, trasferimenti, retention/cache, tracciamenti, diritti sulle opere, DNS e TLS. Tradurre esclusivamente pagine pubbliche autorizzate; escludere account, form, commenti, sessioni, bozze, API, fonti e file privati anche lato proxy (il blocco Drupal non è un firewall). Verificare assenza di chiamate preventive dal menu originale, consenso ove richiesto, ritorno italiano, persistenza lingua, accessibilità, cache e propagazione rettifiche. Non dichiarare attivo o conforme prima del collaudo. Guida: `drupal/torrente_translate/README.md`.
