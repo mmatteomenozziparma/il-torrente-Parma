@@ -1,0 +1,10 @@
+# TOR-06.06 — API, form, fornitori e diritti
+Verificare Contact/Webform, JSON:API/REST, login, SMTP, ricerca, CDN, newsletter, analytics, podcast, IA solo se presenti. Ridurre campi, informative contestuali, consensi separati, validazione server, antiabuso, destinatari limitati. Non esporre dati in URL, log o analytics.
+Disabilitare endpoint non utilizzati; HTTPS, autenticazione, accessi per entità e campo, scope minimi, CORS e rate limit quando applicabili. Test accesso negativo a revisioni, file e dati altrui; segreti fuori codice.
+Scheda fornitore riservata: prodotto, finalità, dati, ruolo, localizzazione, DPA/accordo art. 26 se necessario, subfornitori, trasferimenti e garanzie, retention, sicurezza, uscita, evidenza. Drupal come software non è automaticamente responsabile.
+Diritti: individuare dati in profilo, revisioni, commenti, form, log, media, ricerca, integrazioni e backup. Verificare identità proporzionatamente; export leggibile e sicuro, cancellazione/anonimizzazione con eccezioni motivate. Tutelare fonti e archivio. Test con account fittizio. Registro richieste riservato, tempi art. 12 GDPR ove applicabile.
+Fonte: https://www.drupal.org/docs/core-modules-and-themes/core-modules/jsonapi-module
+
+
+## Traduzione automatica da menu (14/12/2026)
+Originali in italiano; nessuna duplicazione dei nodi. Modulo `drupal/torrente_translate` predisposto per proxy commerciale GTranslate, disattivato per default. Il cambio lingua deve aprire direttamente la pagina tradotta. Prima dell'attivazione: censire provider, ruoli e DPA ove applicabile, trasferimenti, retention/cache, tracciamenti, diritti sulle opere, DNS e TLS. Tradurre esclusivamente pagine pubbliche autorizzate; escludere account, form, commenti, sessioni, bozze, API, fonti e file privati anche lato proxy (il blocco Drupal non è un firewall). Verificare assenza di chiamate preventive dal menu originale, consenso ove richiesto, ritorno italiano, persistenza lingua, accessibilità, cache e propagazione rettifiche. Non dichiarare attivo o conforme prima del collaudo. Guida: `drupal/torrente_translate/README.md`.

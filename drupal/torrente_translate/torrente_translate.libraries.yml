@@ -1,0 +1,6 @@
+selector:
+  js:
+    js/selector.js: {}
+  dependencies:
+    - core/drupal
+    - core/once

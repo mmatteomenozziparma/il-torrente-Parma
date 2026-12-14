@@ -1,0 +1,8 @@
+name: Torrente - Traduzione automatica pubblica
+type: module
+description: Selettore lingua per il servizio di traduzione proxy approvato, senza duplicare i nodi.
+package: Torrente
+core_version_requirement: ^10.3 || ^11
+dependencies:
+  - drupal:block
+  - drupal:node
