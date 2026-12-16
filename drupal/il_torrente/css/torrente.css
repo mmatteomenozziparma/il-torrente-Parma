@@ -74,3 +74,6 @@ a:hover { color: var(--red); }
   .news-item:first-child { grid-column: span 2; }
   .news-item:first-child .card__title { font-size: 2rem; }
 }
+.masthead .language-switcher-language-url ul { display: flex; flex-wrap: wrap; gap: 2px 10px; list-style: none; margin: 0; padding: 0; font-size: .78rem; }
+.masthead .language-switcher-language-url a { color: #cbd5e1; text-decoration: none; }
+.masthead .language-switcher-language-url a.is-active, .masthead .language-switcher-language-url a:hover { color: var(--yellow); }

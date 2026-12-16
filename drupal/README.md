@@ -1,5 +1,7 @@
 # Portare Il Torrente su Drupal
 
+> **Drupal 12:** usa [IMPORTA-IN-DRUPAL-12.md](IMPORTA-IN-DRUPAL-12.md). Lo script `importa-contenuti.php` non ha bisogno di Drush né di moduli aggiuntivi e importa anche traduzioni e testi facili da leggere. La procedura qui sotto (Drush + migrate_plus) vale per Drupal 11.
+
 Il sito Laravel usa già lo stesso modello dati di Drupal, così il passaggio è una migrazione e non un rifacimento.
 
 | Laravel (tabella) | Drupal |
