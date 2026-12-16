@@ -1,19 +1,30 @@
+<a href="#main-content" class="skip-link">{{ 'Vai al contenuto'|t }}</a>
 <header class="masthead">
-  <div class="wrap masthead__inner">
-    <a class="brand" href="{{ front_page }}" rel="home">
-      <span class="brand__logo" aria-hidden="true">T</span>
-      <span class="brand__text">
-        <span class="brand__name">Il Torrente</span>
-        <span class="brand__tagline">Parma e Reggio Emilia</span>
-      </span>
-    </a>
-    {{ page.header }}
-    <div class="mainnav">{{ page.primary_menu }}</div>
+  <div class="masthead__top">
+    <div class="wrap masthead__inner">
+      <a class="brand" href="{{ front_page }}" rel="home">
+        <span class="brand__logo" aria-hidden="true">T</span>
+        <span class="brand__text">
+          <span class="brand__name">Il Torrente</span>
+          <span class="brand__tagline">Parma e Reggio Emilia</span>
+        </span>
+      </a>
+      {{ page.header }}
+    </div>
   </div>
+  <nav class="sectionbar" aria-label="{{ 'Sezioni'|t }}">
+    <div class="wrap mainnav">{{ page.primary_menu }}</div>
+  </nav>
 </header>
-<main id="main-content" tabindex="-1" class="wrap main">
-  {{ page.highlighted }}
-  {{ page.content }}
+{% if page.ticker %}
+<div class="tickerbar"><div class="wrap">{{ page.ticker }}</div></div>
+{% endif %}
+<main id="main-content" tabindex="-1" class="wrap main{{ page.sidebar ? ' main--sidebar' }}">
+  <div class="main__content">
+    {{ page.highlighted }}
+    {{ page.content }}
+  </div>
+  {% if page.sidebar %}<aside class="main__sidebar">{{ page.sidebar }}</aside>{% endif %}
 </main>
 <footer class="footer">
   <div class="wrap">

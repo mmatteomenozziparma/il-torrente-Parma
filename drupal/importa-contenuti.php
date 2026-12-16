@@ -70,21 +70,12 @@ if (!$webroot) {
   fail("Non trovo Drupal. Lancia lo script dalla cartella del progetto (quella che contiene la cartella web).");
 }
 
-// Il tema va copiato prima di avviare Drupal, così Drupal lo trova subito.
-$themeCopied = '';
+// Tema e modulo vanno copiati prima di avviare Drupal, così Drupal li trova subito.
+$copied = [];
 if ($withTheme) {
-  $source = __DIR__ . '/il_torrente';
-  $dest = $webroot . '/themes/custom/il_torrente';
-  if (!is_dir($dest)) {
-    copy_dir($source, $dest);
-    $themeCopied = 'Copiato in web/themes/custom/il_torrente';
-  }
-  elseif (dir_hash($source) !== dir_hash($dest)) {
-    $themeCopied = 'In web/themes/custom/il_torrente c\'è una versione diversa del tema: la lascio com\'è.';
-  }
-  else {
-    $themeCopied = 'Già presente in web/themes/custom/il_torrente';
-  }
+  // c5824e…: il tema com'era nella prima versione di questo script (copiato senza segno).
+  $copied[] = install_copy(__DIR__ . '/il_torrente', $webroot . '/themes/custom/il_torrente', ['c5824e683021b2af4334a43a2624d09d']);
+  $copied[] = install_copy(__DIR__ . '/torrente_portale', $webroot . '/modules/custom/torrente_portale');
 }
 
 chdir($webroot);
@@ -484,7 +475,7 @@ foreach (['anonymous', 'authenticated'] as $role) {
 
 if ($withTheme) {
   step('Tema Il Torrente');
-  say($themeCopied);
+  array_map('say', $copied);
   $old = \Drupal::config('system.theme')->get('default');
   if (!\Drupal::service('theme_handler')->themeExists('il_torrente')) {
     \Drupal::service('theme_installer')->install(['il_torrente']);
@@ -504,6 +495,38 @@ if ($withTheme) {
     ])->save();
     say('Aggiunto il selettore della lingua in testata');
   }
+
+  step('Struttura da portale');
+  if (!\Drupal::moduleHandler()->moduleExists('torrente_portale')) {
+    \Drupal::service('module_installer')->install(['torrente_portale']);
+    say('Attivato il modulo Il Torrente: portale');
+  }
+  $blocks = \Drupal::entityTypeManager()->getStorage('block');
+  $place = [
+    // id => [plugin, regione, peso, visibilità]
+    'il_torrente_ultimora' => ['torrente_ultimora', 'ticker', 0, []],
+    'il_torrente_ultime_notizie' => ['torrente_ultime_notizie', 'sidebar', 0, [
+      'request_path' => ['id' => 'request_path', 'pages' => "<front>\n/home\n/user/*\n/node/*/edit", 'negate' => TRUE],
+    ]],
+    'il_torrente_correlati' => ['torrente_correlati', 'content', 20, []],
+  ];
+  foreach ($place as $id => [$plugin, $region, $weight, $visibility]) {
+    if (!$blocks->load($id)) {
+      $blocks->create([
+        'id' => $id, 'theme' => 'il_torrente', 'region' => $region, 'plugin' => $plugin, 'weight' => $weight,
+        'settings' => ['id' => $plugin, 'label' => '', 'label_display' => '0', 'provider' => 'torrente_portale'],
+        'visibility' => $visibility,
+      ])->save();
+    }
+  }
+  // In home il titolo della pagina non serve: c'è la notizia in evidenza.
+  $title = $blocks->load('il_torrente_title');
+  if ($title && !$title->getVisibility()) {
+    $title->setVisibilityConfig('request_path', ['id' => 'request_path', 'pages' => "<front>\n/home", 'negate' => TRUE])->save();
+  }
+  \Drupal::configFactory()->getEditable('system.site')->set('page.front', '/home')->save();
+  say("Prima pagina a blocchi: in evidenza, ultime notizie, video, sezioni, hashtag");
+  say("Barra ultim'ora sotto il menu, ultime notizie nella barra laterale, articoli correlati");
 }
 
 drupal_flush_all_caches();
@@ -611,6 +634,37 @@ function apply_recipe(string $name): void {
   RecipeRunner::processRecipe(Recipe::createFromDirectory(DRUPAL_ROOT . '/core/recipes/' . $name));
 }
 
+/**
+ * Copia tema o modulo in Drupal. Aggiorna una copia fatta in precedenza da questo
+ * script, ma non tocca una copia modificata a mano.
+ */
+function install_copy(string $source, string $dest, array $knownHashes = []): string {
+  $name = basename($dest);
+  $marker = $dest . '/.torrente-copia';
+  $new = dir_hash($source);
+  if (is_dir($dest)) {
+    $current = dir_hash($dest);
+    if ($current === $new) {
+      return "$name già aggiornato";
+    }
+    $previous = is_file($marker) ? trim((string) file_get_contents($marker)) : NULL;
+    if ($current !== $previous && !in_array($current, $knownHashes, TRUE)) {
+      return "$name: la copia in Drupal è stata modificata a mano, la lascio com'è.";
+    }
+    remove_dir($dest);
+  }
+  copy_dir($source, $dest);
+  file_put_contents($marker, $new);
+  return "$name copiato in " . basename(dirname(dirname($dest))) . '/' . basename(dirname($dest)) . "/$name";
+}
+
+function remove_dir(string $dir): void {
+  foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST) as $item) {
+    $item->isDir() ? rmdir($item->getPathname()) : unlink($item->getPathname());
+  }
+  rmdir($dir);
+}
+
 function copy_dir(string $from, string $to): void {
   @mkdir($to, 0775, TRUE);
   foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($from, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::SELF_FIRST) as $item) {
@@ -622,7 +676,11 @@ function copy_dir(string $from, string $to): void {
 function dir_hash(string $dir): string {
   $hashes = [];
   foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS)) as $item) {
-    $hashes[substr($item->getPathname(), strlen($dir))] = md5_file($item->getPathname());
+    $relative = substr($item->getPathname(), strlen($dir));
+    if ($relative === '/.torrente-copia') {
+      continue;
+    }
+    $hashes[$relative] = md5_file($item->getPathname());
   }
   ksort($hashes);
   return md5(serialize($hashes));

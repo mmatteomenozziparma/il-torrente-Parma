@@ -60,8 +60,11 @@ Prepara Drupal solo dove manca qualcosa, poi importa i contenuti:
 | Vocabolari | **Sezioni** (category) e **Hashtag** (tags) |
 | Media | Immagine, Documento, Video (le recipe di Drupal core) |
 | Menu principale | Una voce per ogni sezione e Chi siamo |
-| Prima pagina | Gli articoli più recenti in anteprima (`/node`) |
+| Elenco completo | Tutti gli articoli in anteprima su `/node` |
 | Aspetto | Tema **Il Torrente** come tema del sito, con il selettore della lingua in testata |
+| Prima pagina da portale | Notizia principale grande con quattro notizie accanto, flusso «Ultime notizie», colonna con Video, Sezioni (con il numero di articoli) e Hashtag, poi una fascia per ogni sezione (modulo `torrente_portale`) |
+| Barre e blocchi | Barra «Ultim'ora» sotto il menu; nelle altre pagine «Ultime notizie» nella colonna di destra; sotto ogni articolo «Potrebbe interessarti» con notizie della stessa sezione |
+| Pagina articolo | Sezione, firma e data in alto, sommario, immagine, testo, riquadri per video, PDF e fonte, versione facile da leggere apribile, hashtag |
 | Data e ora | Fuso orario di Roma, date nel formato 02/12/2026 - 09:12 |
 
 I file finiscono in `web/sites/default/files/torrente/`.
@@ -73,7 +76,9 @@ Sì. Ogni contenuto ha un codice fisso, quindi rilanciando lo script i contenuti
 Opzioni (si aggiungono in fondo al comando del passo 4):
 
 - `--senza-traduzioni` importa solo l'italiano e non aggiunge lingue
-- `--senza-tema` non tocca l'aspetto del sito
+- `--senza-tema` non tocca l'aspetto del sito (niente tema, niente prima pagina da portale)
+
+Tema e modulo vengono copiati in `web/themes/custom/il_torrente` e `web/modules/custom/torrente_portale`. Rilanciando lo script si aggiornano da soli; se li hai modificati a mano in Drupal, lo script li lascia come sono e te lo dice.
 
 ## Se qualcosa non va
 
