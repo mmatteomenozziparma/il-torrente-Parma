@@ -1,0 +1,20 @@
+# Cartella dei file caricati dalla redazione (immagini, PDF, video).
+# Qui non deve mai girare codice: anche se un file .php finisse qui per errore,
+# Apache lo servirebbe come file da scaricare invece di eseguirlo.
+Options -Indexes -ExecCGI
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php8.c>
+    php_flag engine off
+</IfModule>
+<FilesMatch "\.(php\d?|phtml|phar|pl|py|cgi|sh|html?|svg|js)$">
+    Require all denied
+</FilesMatch>
+<IfModule mod_mime.c>
+    RemoveHandler .php .phtml .phar
+    RemoveType .php .phtml .phar
+</IfModule>
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options nosniff
+</IfModule>
