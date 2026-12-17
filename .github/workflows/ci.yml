@@ -108,7 +108,12 @@ jobs:
           for pagina in / /user/login /node; do
             codice=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8888$pagina")
             echo "$pagina -> HTTP $codice"
-            [ "$codice" = 200 ] || { cat "$RUNNER_TEMP/server.log"; exit 1; }
+            if [ "$codice" != 200 ]; then
+              curl -s "http://127.0.0.1:8888$pagina" | grep -oE '<title>[^<]*|<h1[^>]*>[^<]*' | head -5
+              $DR watchdog:show --count=15 || true
+              $DR php:eval "var_dump(\\Drupal\\user\\Entity\\Role::load('anonymous')->getPermissions());" || true
+              exit 1
+            fi
           done
           errori=$($DR php:eval "echo \\Drupal::database()->query('SELECT COUNT(*) FROM {watchdog} WHERE severity <= 3')->fetchField();")
           echo "Errori nel log di Drupal: $errori"
