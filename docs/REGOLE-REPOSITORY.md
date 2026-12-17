@@ -23,3 +23,7 @@ Il ramo `main` è protetto da due regole (GitHub → Settings → Rules → Rule
 ## Se un controllo blocca il merge
 
 Apri il controllo rosso nella PR e leggi il messaggio `Error`: dice cosa non è allineato. `bash scripts/verifica-compatibilita.sh` ripete in locale gli stessi controlli di compatibilità.
+
+## Come si attivano
+
+Le due regole sono in `.github/rulesets/`. Su GitHub: **Settings → Rules → Rulesets → New ruleset → Import a ruleset**, scegli `main-controlli-obbligatori.json`, poi **Create**; ripeti con `main-revisione.json`.
