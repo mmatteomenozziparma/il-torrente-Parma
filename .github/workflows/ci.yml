@@ -45,3 +45,85 @@ jobs:
         uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Blocca il merge se versioni o dipendenze non sono allineate (vedi scripts/verifica-compatibilita.sh).
+  compatibilita:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.6'
+          coverage: none
+      - name: Versioni e dipendenze compatibili
+        run: bash scripts/verifica-compatibilita.sh
+      - name: Requisiti di piattaforma delle dipendenze
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress --no-scripts
+          composer check-platform-reqs --no-interaction
+
+  # Installa davvero moduli e tema su un Drupal 12 pulito, come quello sul Mac e in WSL.
+  drupal-12:
+    runs-on: ubuntu-latest
+    env:
+      SITO: ${{ github.workspace }}/../drupal-ci
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.6'
+          extensions: mbstring, intl, pdo_sqlite, sqlite3, gd, zip
+          coverage: none
+      - name: Drupal 12 pulito con le stesse dipendenze del sito
+        run: |
+          composer create-project drupal/recommended-project:^12 "$SITO" --no-interaction --no-progress
+          cd "$SITO"
+          composer config minimum-stability dev
+          composer config prefer-stable true
+          composer require --no-interaction --no-progress -W drush/drush:^15@rc drupal/migrate_plus:^6 drupal/migrate_tools:^6.1
+      - name: Installa il sito
+        working-directory: ${{ env.SITO }}
+        run: vendor/bin/drush site:install standard --db-url=sqlite://sites/default/files/.ht.sqlite --account-pass=ci-solo-test --yes
+      - name: Abilita moduli e tema del repository
+        run: |
+          mkdir -p "$SITO/web/modules/custom" "$SITO/web/themes/custom"
+          moduli=$(php scripts/drupal-ci-estensioni.php 12 module)
+          temi=$(php scripts/drupal-ci-estensioni.php 12 theme)
+          for m in $moduli; do cp -r "drupal/$m" "$SITO/web/modules/custom/"; done
+          for t in $temi; do cp -r "drupal/$t" "$SITO/web/themes/custom/"; done
+          cd "$SITO"
+          [ -z "$moduli" ] || vendor/bin/drush pm:install --yes $moduli
+          for t in $temi; do
+            vendor/bin/drush theme:install --yes "$t"
+            vendor/bin/drush config:set --yes system.theme default "$t"
+          done
+          vendor/bin/drush cache:rebuild
+      - name: Il sito risponde senza errori PHP
+        working-directory: ${{ env.SITO }}
+        run: |
+          (cd web && php -S 127.0.0.1:8888 .ht.router.php > "$RUNNER_TEMP/server.log" 2>&1 &)
+          sleep 3
+          for pagina in / /user/login /node; do
+            codice=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8888$pagina")
+            echo "$pagina -> HTTP $codice"
+            [ "$codice" = 200 ] || { cat "$RUNNER_TEMP/server.log"; exit 1; }
+          done
+          errori=$(vendor/bin/drush sql:query "SELECT COUNT(*) FROM watchdog WHERE severity <= 3")
+          if [ "$errori" != "0" ]; then
+            vendor/bin/drush watchdog:show --severity=Error --count=20
+            exit 1
+          fi
+
+  # Sulle PR: blocca dipendenze nuove con vulnerabilità gravi.
+  dipendenze:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high
+          comment-summary-in-pr: on-failure
