@@ -12,3 +12,7 @@ storage/framework/views/*
 storage/app/drupal-export
 database/database.sqlite
 tests
+
+# Chiavi e certificati
+*.pem
+*.key

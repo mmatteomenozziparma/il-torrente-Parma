@@ -30,3 +30,7 @@ Homestead.yaml
 Thumbs.db
 /public/files
 /dist
+
+# Chiavi e certificati
+*.pem
+*.key
