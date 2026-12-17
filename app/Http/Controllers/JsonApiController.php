@@ -70,8 +70,25 @@ class JsonApiController extends Controller
 
     public function media(string $bundle): JsonResponse
     {
-        $media = Media::where('bundle', $bundle)->orderBy('id')->get();
+        $media = Media::where('bundle', $bundle)->whereNotIn('id', self::draftOnlyMediaIds())->orderBy('id')->get();
 
         return response()->json(['jsonapi' => ['version' => '1.0'], 'data' => $media->map(fn ($m) => JsonApiSerializer::media($m))->all()], 200, self::HEADERS);
+    }
+
+    /**
+     * Immagini e PDF usati solo da bozze o da articoli programmati: non vanno
+     * elencati nell'API, altrimenti si vedrebbero prima della pubblicazione.
+     *
+     * @return list<int>
+     */
+    private static function draftOnlyMediaIds(): array
+    {
+        $ids = fn ($query) => $query->get(['image_id', 'document_id'])
+            ->flatMap(fn (Node $n) => [$n->image_id, $n->document_id])->filter()->unique();
+
+        $inPublished = $ids(Node::published());
+        $inDrafts = $ids(Node::where(fn ($q) => $q->where('status', false)->orWhere('published_at', '>', now())));
+
+        return $inDrafts->diff($inPublished)->values()->all();
     }
 }
