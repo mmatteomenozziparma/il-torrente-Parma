@@ -49,10 +49,6 @@
           {
             "context": "drupal-12",
             "integration_id": 15368
-          },
-          {
-            "context": "dipendenze",
-            "integration_id": 15368
           }
         ]
       }

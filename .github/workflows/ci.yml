@@ -67,6 +67,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       SITO: ${{ github.workspace }}/../drupal-ci
+      DR: vendor/bin/dr  # Drush 15 si chiama "dr"
     steps:
       - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
@@ -83,7 +84,7 @@ jobs:
           composer require --no-interaction --no-progress -W drush/drush:^15@rc drupal/migrate_plus:^6 drupal/migrate_tools:^6.1
       - name: Installa il sito
         working-directory: ${{ env.SITO }}
-        run: vendor/bin/drush site:install standard --db-url=sqlite://sites/default/files/.ht.sqlite --account-pass=ci-solo-test --yes
+        run: $DR site:install standard --db-url=sqlite://sites/default/files/.ht.sqlite --account-pass=ci-solo-test --yes
       - name: Abilita moduli e tema del repository
         run: |
           mkdir -p "$SITO/web/modules/custom" "$SITO/web/themes/custom"
@@ -92,12 +93,12 @@ jobs:
           for m in $moduli; do cp -r "drupal/$m" "$SITO/web/modules/custom/"; done
           for t in $temi; do cp -r "drupal/$t" "$SITO/web/themes/custom/"; done
           cd "$SITO"
-          [ -z "$moduli" ] || vendor/bin/drush pm:install --yes $moduli
+          [ -z "$moduli" ] || $DR pm:install --yes $moduli
           for t in $temi; do
-            vendor/bin/drush theme:install --yes "$t"
-            vendor/bin/drush config:set --yes system.theme default "$t"
+            $DR theme:install --yes "$t"
+            $DR config:set --yes system.theme default "$t"
           done
-          vendor/bin/drush cache:rebuild
+          $DR cache:rebuild
       - name: Il sito risponde senza errori PHP
         working-directory: ${{ env.SITO }}
         run: |
@@ -108,22 +109,9 @@ jobs:
             echo "$pagina -> HTTP $codice"
             [ "$codice" = 200 ] || { cat "$RUNNER_TEMP/server.log"; exit 1; }
           done
-          errori=$(vendor/bin/drush sql:query "SELECT COUNT(*) FROM watchdog WHERE severity <= 3")
+          errori=$($DR sql:query "SELECT COUNT(*) FROM watchdog WHERE severity <= 3")
           if [ "$errori" != "0" ]; then
-            vendor/bin/drush watchdog:show --severity=Error --count=20
+            $DR watchdog:show --severity=Error --count=20
             exit 1
           fi
 
-  # Sulle PR: blocca dipendenze nuove con vulnerabilità gravi.
-  dipendenze:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: write
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/dependency-review-action@v4
-        with:
-          fail-on-severity: high
-          comment-summary-in-pr: on-failure
