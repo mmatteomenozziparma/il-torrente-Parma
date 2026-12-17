@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Filament\Support\InitialsAvatarProvider;
+use App\Models\Media;
 use App\Models\Node;
 use App\Models\User;
 use App\Support\HtmlSanitizer;
@@ -75,6 +76,23 @@ class SecurityTest extends TestCase
         $this->assertSame(31, $res->json('meta.count'));
         $this->assertNotContains('Il Bianco e il Nero', array_column(array_column($res->json('data'), 'attributes'), 'title'));
         $this->getJson('/jsonapi/taxonomy_term/category')->assertOk()->assertJsonCount(6, 'data');
+    }
+
+    public function test_jsonapi_hides_media_used_only_by_drafts(): void
+    {
+        $shared = Media::create(['bundle' => 'document', 'name' => 'Usato anche da un articolo pubblicato', 'path' => 'media/a.pdf']);
+        $secret = Media::create(['bundle' => 'document', 'name' => 'Solo nella bozza', 'path' => 'media/b.pdf']);
+        $loose = Media::create(['bundle' => 'document', 'name' => 'Non collegato', 'path' => 'media/c.pdf']);
+
+        Node::create(['type' => 'article', 'title' => 'Pubblicato', 'slug' => 'pubblicato', 'status' => true, 'document_id' => $shared->id]);
+        Node::create(['type' => 'article', 'title' => 'Bozza', 'slug' => 'bozza', 'status' => false, 'document_id' => $secret->id]);
+        Node::create(['type' => 'article', 'title' => 'Programmato', 'slug' => 'programmato', 'status' => true, 'published_at' => now()->addDay(), 'document_id' => $shared->id]);
+
+        $names = array_column(array_column($this->getJson('/jsonapi/media/document')->assertOk()->json('data'), 'attributes'), 'name');
+
+        $this->assertContains($shared->name, $names);
+        $this->assertContains($loose->name, $names);
+        $this->assertNotContains($secret->name, $names);
     }
 
     public function test_social_login_providers_are_disabled_without_credentials(): void

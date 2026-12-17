@@ -1,0 +1,50 @@
+<div class="home">
+  <h1 class="visually-hidden">{{ 'Il Torrente: notizie da Parma e Reggio Emilia'|t }}</h1>
+
+  {% if hero %}
+  <section class="home__top" aria-label="{{ 'In evidenza'|t }}">
+    <div class="home__hero">{{ hero }}</div>
+    <div class="home__beside">{% for item in beside %}{{ item }}{% endfor %}</div>
+  </section>
+  {% endif %}
+
+  <div class="home__columns">
+    <section class="home__feed">
+      <h2 class="box-title">{{ 'Ultime notizie'|t }}</h2>
+      {% for item in latest %}{{ item }}{% endfor %}
+      <a class="more" href="{{ all_url }}">{{ 'Tutte le notizie'|t }} →</a>
+    </section>
+
+    <aside class="home__aside">
+      {% if video %}
+      <section class="box">
+        <h2 class="box-title">{{ 'Video'|t }}</h2>
+        {% for item in video %}{{ item }}{% endfor %}
+      </section>
+      {% endif %}
+      <section class="box">
+        <h2 class="box-title">{{ 'Sezioni'|t }}</h2>
+        <ul class="sezioni">
+          {% for s in counts %}<li><a href="{{ s.url }}">{{ s.label }}</a> <span>{{ s.count }}</span></li>{% endfor %}
+        </ul>
+      </section>
+      {% if tags %}
+      <section class="box">
+        <h2 class="box-title">{{ 'Hashtag'|t }}</h2>
+        <ul class="tags">{% for t in tags %}<li><a href="{{ t.url }}">#{{ t.label }}</a></li>{% endfor %}</ul>
+      </section>
+      {% endif %}
+    </aside>
+  </div>
+
+  {% for section in sections %}
+  <section class="home__section">
+    <div class="home__section-head">
+      <h2 class="box-title"><a href="{{ section.url }}">{{ section.label }}</a></h2>
+      {% if section.description %}<p>{{ section.description }}</p>{% endif %}
+      <a class="more" href="{{ section.url }}">{{ 'Tutto in'|t }} {{ section.label }} →</a>
+    </div>
+    <div class="home__cards">{% for item in section.items %}{{ item }}{% endfor %}</div>
+  </section>
+  {% endfor %}
+</div>

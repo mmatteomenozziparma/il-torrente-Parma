@@ -1,6 +1,6 @@
 # Il Torrente
 
-Il giornale online de **Il Torrente** (notizie da Parma, Reggio Emilia e provincia), ricostruito in **PHP 8.3 / Laravel 13** a partire dal prototipo su WordPress.com (`prova3055.wordpress.com`).
+Il giornale online de **Il Torrente** (notizie da Parma, Reggio Emilia e provincia), ricostruito in **PHP 8.6 / Laravel 13** a partire dal prototipo su WordPress.com (`prova3055.wordpress.com`).
 
 ## Cosa c'è
 
@@ -20,7 +20,7 @@ Il modello dati ricalca quello di Drupal: nodi `article`/`page`, vocabolari `cat
 
 ## Avvio in locale
 
-Requisiti: PHP 8.3+ con le estensioni `intl`, `pdo_sqlite`, `zip`, `gd`, e Composer.
+Requisiti: PHP 8.6+ con le estensioni `intl`, `pdo_sqlite`, `zip`, `gd`, e Composer.
 
 ```bash
 composer install
@@ -56,6 +56,6 @@ Il sito è su http://localhost:8000 e il pannello su http://localhost:8000/admin
 - `resources/views`, `public/css/torrente.css`, `public/js/torrente.js` – grafica (nessun build front-end necessario)
 - `drupal/` – modulo di migrazione per Drupal 10.3/11
 
-Deploy e sicurezza: vedi [DEPLOY.md](DEPLOY.md) e [SECURITY.md](SECURITY.md).
+Deploy e sicurezza: vedi [DEPLOY.md](DEPLOY.md) e [SECURITY.md](SECURITY.md). Backup dei database Drupal: [docs/BACKUP-DATABASE.md](docs/BACKUP-DATABASE.md). Regole su `main` e controlli che bloccano il merge: [docs/REGOLE-REPOSITORY.md](docs/REGOLE-REPOSITORY.md).
 
 **Hosting solo FTP (FileZilla, senza terminale):** `scripts/build-ftp.sh https://indirizzo-sandbox` crea uno zip pronto con vendor, database SQLite popolato e `.env` di produzione; la guida passo passo è in [FTP.md](FTP.md).

@@ -1,0 +1,5 @@
+# TOR-06.08 — Migrazione e dismissione
+Distinguere ricostruzione da trasferimento effettivo. Inventariare sorgente WordPress/Laravel, account, contenuti, media, backup, log e newsletter. Il modulo di migrazione descritto nel repository esclude utenti e commenti: verificare comportamento reale e mantenere esclusione finché non autorizzati.
+Trasferire solo dati necessari e autorizzati; cifrare, verificare integrità, diritti media, fonti, alias. Non importare password in chiaro, token o consensi non dimostrabili. Test sintetici prima del passaggio. Aggiornare informative e destinatari, valutare comunicazioni agli interessati. Piano rollback approvato.
+Dismissione solo dopo decisione: disabilitare raccolta, revocare account/token, redirect se opportuni, chiudere contratti inutili, gestire copie residue e backup. Non cancellare indiscriminatamente archivio giornalistico.
+Registro riservato: dati trasferiti sì/no, categorie, autorizzazione, fonte/destinazione, integrità, cutover, rollback, copie, decisione e firma. Stato non verificato.

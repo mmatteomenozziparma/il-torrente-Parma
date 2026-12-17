@@ -1,0 +1,7 @@
+torrente_portale.home:
+  path: '/home'
+  defaults:
+    _controller: '\Drupal\torrente_portale\Controller\HomeController::build'
+    _title: 'Il Torrente'
+  requirements:
+    _permission: 'access content'

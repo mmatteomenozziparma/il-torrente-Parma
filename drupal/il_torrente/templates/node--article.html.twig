@@ -1,16 +1,31 @@
+{% set byline = node.field_byline.value ?: author_name %}
 <article{{ attributes.addClass('article') }}>
   {{ title_prefix }}
   {% if not page and label %}
     <h2{{ title_attributes }}><a href="{{ url }}" rel="bookmark">{{ label }}</a></h2>
   {% endif %}
   {{ title_suffix }}
-  {% if display_submitted %}
-    <div class="meta"{{ author_attributes }}>{{ author_name }} · {{ date }}{{ metadata }}</div>
-  {% endif %}
+  <div class="article__meta">
+    {% for item in node.field_category %}
+      {% if item.entity and item.entity.isPublished %}<a href="{{ path('entity.taxonomy_term.canonical', {'taxonomy_term': item.target_id}) }}">{{ item.entity.label }}</a>{% endif %}
+    {% endfor %}
+    <span class="article__byline">{{ byline }}</span>
+    <time datetime="{{ node.createdtime|date('c') }}">{{ node.createdtime|format_date('custom', 'd/m/Y H:i') }}</time>
+  </div>
+  {% if node.body.summary %}<p class="article__summary">{{ node.body.summary }}</p>{% endif %}
   <div{{ content_attributes }}>
-    {{ content.field_category }}
-    {% if content.field_image %}<div class="article__image">{{ content.field_image }}</div>{% endif %}
+    {% if content.field_image|render|trim %}<div class="article__image">{{ content.field_image }}</div>{% endif %}
     <div class="prose">{{ content.body }}</div>
-    {{ content|without('field_category', 'field_image', 'body') }}
+    {% if content.field_video|render|trim %}<div class="article__box">{{ content.field_video }}</div>{% endif %}
+    {% if content.field_document|render|trim %}<div class="article__box">{{ content.field_document }}</div>{% endif %}
+    {% if content.field_source|render|trim %}<div class="article__box">{{ content.field_source }}</div>{% endif %}
+    {% if content.field_easy_body|render|trim %}
+      <details class="article__easy">
+        <summary>{{ 'Versione facile da leggere'|t }}</summary>
+        {{ content.field_easy_body }}
+      </details>
+    {% endif %}
+    {% if content.field_tags|render|trim %}<div class="article__tags">{{ content.field_tags }}</div>{% endif %}
+    {{ content|without('field_category', 'field_image', 'body', 'field_byline', 'field_video', 'field_document', 'field_source', 'field_easy_body', 'field_tags', 'links') }}
   </div>
 </article>

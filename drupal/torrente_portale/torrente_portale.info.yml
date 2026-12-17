@@ -1,0 +1,11 @@
+name: 'Il Torrente: portale'
+type: module
+description: 'Home da portale di notizie (in evidenza, ultime notizie, sezioni), barra ultim''ora, barra laterale e articoli correlati.'
+package: 'Il Torrente'
+core_version_requirement: ^11.1 || ^12
+dependencies:
+  - drupal:node
+  - drupal:taxonomy
+  - drupal:media
+  - drupal:image
+  - drupal:block

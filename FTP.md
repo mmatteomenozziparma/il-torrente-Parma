@@ -10,7 +10,7 @@ Il pacchetto `il-torrente-parma-ftp.zip` contiene già tutto quello che serve:
 
 ## Cosa serve sull'hosting
 
-- **PHP 8.3 o più recente**, con queste estensioni (quasi sempre già attive):
+- **PHP 8.6 o più recente**, con queste estensioni (quasi sempre già attive):
   - `pdo_sqlite`, `mbstring`, `openssl` e `intl`;
   - `fileinfo`, `tokenizer`, `ctype`, `dom` e `xml`.
 - **Apache con `mod_rewrite`**, cioè la maggior parte degli hosting condivisi.
@@ -39,7 +39,7 @@ git clone https://github.com/mmatteomenozziparma/il-torrente-Parma.git sorgente
 code sorgente
 ```
 
-Per rigenerare lo zip dal sorgente servono PHP 8.3 e Composer
+Per rigenerare lo zip dal sorgente servono PHP 8.6 e Composer
 (`brew install php composer`). Poi lancia
 `scripts/build-ftp.sh https://indirizzo-della-sandbox`.
 
@@ -243,7 +243,7 @@ tracciamento di terze parti.
 
 | Sintomo | Causa probabile | Cosa fare |
 |---|---|---|
-| Errore 500 su tutte le pagine | permessi o versione PHP | controlla il punto 4 e che PHP sia 8.3 o più recente (pannello hosting) |
+| Errore 500 su tutte le pagine | permessi o versione PHP | controlla il punto 4 e che PHP sia 8.6 o più recente (pannello hosting) |
 | "could not find driver" | manca `pdo_sqlite` | attivala nel pannello PHP dell'hosting |
 | Login che non resta attivo | `SESSION_SECURE_COOKIE=true` su un sito in http | metti `false` oppure attiva https |
 | Pagine senza stile, link a `/public/...` | `APP_URL` sbagliato | correggi `APP_URL` nel `.env` e ricaricalo |

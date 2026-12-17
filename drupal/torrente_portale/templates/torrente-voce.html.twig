@@ -1,0 +1,25 @@
+{#
+  Una notizia. variant: hero (grande), card (scheda), compact (piccola con miniatura),
+  row (riga del flusso), list (barra laterale), ticker (solo ora e titolo).
+#}
+{% if variant == 'ticker' %}
+  <a class="voce voce--ticker" href="{{ url }}"><time datetime="{{ iso }}">{{ time }}</time> {{ title }}</a>
+{% else %}
+<article class="voce voce--{{ variant }}">
+  {% if image and variant != 'list' %}
+    <a class="voce__media{{ video ? ' voce__media--video' }}" href="{{ url }}" tabindex="-1" aria-hidden="true">
+      <img src="{{ image }}" alt="" loading="{{ variant == 'hero' ? 'eager' : 'lazy' }}">
+    </a>
+  {% endif %}
+  <div class="voce__body">
+    {% if section and variant != 'list' %}<a class="voce__section" href="{{ section.url }}">{{ section.label }}</a>{% endif %}
+    {% if variant == 'hero' %}
+      <h2 class="voce__title"><a href="{{ url }}">{{ title }}</a></h2>
+    {% else %}
+      <h3 class="voce__title"><a href="{{ url }}">{{ title }}</a></h3>
+    {% endif %}
+    {% if summary and variant in ['hero', 'row', 'card'] %}<p class="voce__summary">{{ summary }}</p>{% endif %}
+    <time class="voce__date" datetime="{{ iso }}">{{ date }}</time>
+  </div>
+</article>
+{% endif %}

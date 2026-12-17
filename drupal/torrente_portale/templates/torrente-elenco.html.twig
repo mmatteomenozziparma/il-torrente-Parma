@@ -1,0 +1,7 @@
+<section class="elenco elenco--{{ modifier }}">
+  {% if heading %}<h2 class="box-title">{{ heading }}</h2>{% endif %}
+  <div class="elenco__items">
+    {% for item in items %}{{ item }}{% endfor %}
+  </div>
+  {% if more_url %}<a class="more" href="{{ more_url }}">{{ more_label }} →</a>{% endif %}
+</section>
