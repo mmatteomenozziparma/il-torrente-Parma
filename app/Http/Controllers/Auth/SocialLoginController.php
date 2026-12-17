@@ -50,7 +50,8 @@ class SocialLoginController extends Controller
             return redirect()->route('login')->withErrors(['social' => __('Accesso non riuscito. Riprova.')]);
         }
 
-        if (! $remote->getEmail()) {
+        $email = mb_strtolower(trim((string) $remote->getEmail()));
+        if ($email === '') {
             return redirect()->route('login')->withErrors(['social' => __('Il tuo account non ha un indirizzo email verificato.')]);
         }
 
@@ -59,12 +60,12 @@ class SocialLoginController extends Controller
         if (! $user) {
             // Non colleghiamo automaticamente account esistenti con la stessa email:
             // eviterebbe furti di account tramite provider con email non verificate.
-            if (User::where('email', $remote->getEmail())->exists()) {
+            if (User::where('email', $email)->exists()) {
                 return redirect()->route('login')->withErrors(['social' => __('Esiste già un account con questa email. Accedi con il metodo usato la prima volta.')]);
             }
             $user = User::create([
                 'name' => mb_substr($remote->getName() ?: $remote->getNickname() ?: 'Lettore', 0, 80),
-                'email' => $remote->getEmail(),
+                'email' => $email,
                 'provider' => $provider,
                 'provider_id' => (string) $remote->getId(),
                 'avatar_url' => $remote->getAvatar(),
