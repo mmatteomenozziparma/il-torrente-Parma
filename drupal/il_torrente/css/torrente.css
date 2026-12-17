@@ -45,7 +45,19 @@ a:hover { color: var(--red); }
 .prose .nota { font-family: var(--font); color: var(--muted); }
 .footer { background: var(--footer); color: #eef1ee; margin-top: 40px; padding: 40px 0 20px; }
 .footer a { color: #eef1ee; }
-.footer h2 { color: var(--gold); font-size: 1.05rem; text-transform: uppercase; letter-spacing: .08em; margin: 0 0 10px; }
+.footer h2 { color: var(--gold); font-size: 1.1rem; text-transform: uppercase; letter-spacing: .08em; margin: 0 0 10px; }
+.footer__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 40px; font-size: .95rem; line-height: 1.7; }
+.footer__col p { margin: 0 0 14px; }
+.footer__small { font-size: .85rem; line-height: 1.6; }
+.footer__h2-spaced { margin-top: 28px !important; }
+.footer__links { display: grid; gap: 2px; line-height: 1.9; }
+.footer__langs { border: 1px solid #eef1ee; border-radius: var(--radius); padding: 8px 12px; }
+.footer__langs summary { cursor: pointer; }
+.footer__langs ul { list-style: none; margin: 8px 0 0; padding: 0; line-height: 1.9; }
+.footer__langs a[aria-current] { color: var(--yellow); font-weight: 700; }
+.footer__region { margin-top: 20px; }
+.footer__copy { text-align: center; font-size: .8rem; border-top: 1px solid #3a4a5a; margin: 28px 20px 0; padding-top: 16px; }
+@media (max-width: 48rem) { .footer__grid { grid-template-columns: 1fr; } }
 /* Drupal */
 .mainnav ul, .main .pager__items {
   list-style: none; display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; padding: 0;
