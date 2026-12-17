@@ -31,3 +31,7 @@ Thumbs.db
 /public/files/*
 !/public/files/.htaccess
 /dist
+
+# Chiavi e certificati
+*.pem
+*.key
