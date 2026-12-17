@@ -1,0 +1,77 @@
+<?php
+
+/**
+ * @file
+ * Funzioni del tema Il Torrente.
+ */
+
+use Drupal\Core\Language\LanguageManager;
+use Drupal\Core\Url;
+
+/**
+ * Implements hook_preprocess_page().
+ *
+ * Prepara i dati del piè di pagina: sezioni del giornale e cambio lingua.
+ */
+function il_torrente_preprocess_page(array &$variables): void {
+  // Pagine fisse del piè di pagina (alias importati dal sito Laravel).
+  $variables['footer_pages'] = [];
+  foreach (['privacy' => '/privacy-policy', 'cookie' => '/cookie-policy', 'about' => '/giornale/chi-siamo'] as $key => $path) {
+    $variables['footer_pages'][$key] = Url::fromUserInput($path)->toString();
+  }
+
+  $variables['footer_sections'] = [];
+  $cache_tags = ['taxonomy_term_list:category'];
+
+  $entity_type_manager = \Drupal::entityTypeManager();
+  if ($entity_type_manager->hasDefinition('taxonomy_term')) {
+    $storage = $entity_type_manager->getStorage('taxonomy_term');
+    $ids = $storage->getQuery()
+      ->accessCheck(TRUE)
+      ->condition('vid', 'category')
+      ->condition('status', 1)
+      ->sort('weight')
+      ->sort('name')
+      ->execute();
+    $repository = \Drupal::service('entity.repository');
+    foreach ($storage->loadMultiple($ids) as $term) {
+      $term = $repository->getTranslationFromContext($term);
+      $variables['footer_sections'][] = [
+        'title' => $term->label(),
+        'url' => $term->toUrl()->toString(),
+      ];
+    }
+  }
+
+  // Link alla pagina corrente nelle altre lingue (solo se il sito è multilingue).
+  $variables['footer_languages'] = [];
+  $language_manager = \Drupal::languageManager();
+  if ($language_manager->isMultilingual()) {
+    $standard = LanguageManager::getStandardLanguageList();
+    $current = $language_manager->getCurrentLanguage()->getId();
+    $here = \Drupal::service('path.matcher')->isFrontPage()
+      ? Url::fromRoute('<front>')
+      : Url::fromRouteMatch(\Drupal::routeMatch());
+    $links = $language_manager->getLanguageSwitchLinks('language_interface', $here);
+    foreach ($links->links ?? [] as $langcode => $link) {
+      if (empty($link['url'])) {
+        continue;
+      }
+      $url = clone $link['url'];
+      $url->setOption('language', $link['language'] ?? $language_manager->getLanguage($langcode));
+      if (!empty($link['query'])) {
+        $url->setOption('query', $link['query']);
+      }
+      $language = $language_manager->getLanguage($langcode);
+      $variables['footer_languages'][] = [
+        'title' => $standard[$langcode][1] ?? ($language ? $language->getName() : $link['title']),
+        'langcode' => $langcode,
+        'url' => $url->toString(),
+        'active' => $langcode === $current,
+      ];
+    }
+  }
+
+  $variables['#cache']['tags'] = array_merge($variables['#cache']['tags'] ?? [], $cache_tags);
+  $variables['#cache']['contexts'] = array_merge($variables['#cache']['contexts'] ?? [], ['languages:language_interface', 'url.path', 'url.query_args']);
+}

@@ -26,9 +26,47 @@
   </div>
   {% if page.sidebar %}<aside class="main__sidebar">{{ page.sidebar }}</aside>{% endif %}
 </main>
+{% set editore = 'Consorzio Mr. Wolf' %}
+{% set email = 'info@consorziomrwolf.com' %}
+{% set gruppo = 'https://www.consorziomrwolf.com' %}
 <footer class="footer">
-  <div class="wrap">
-    <a href="{{ front_page }}">Il Torrente</a>
-    {{ page.footer }}
+  <div class="wrap footer__grid">
+    <section class="footer__col" aria-labelledby="footer-contatti">
+      <h2 id="footer-contatti">{{ 'Contatti'|t }}</h2>
+      <p><strong>{{ editore }}</strong><br>Via Valenti 6/D<br>43122 Parma (PR)<br>
+        <span aria-hidden="true">✉️</span> <a href="mailto:{{ email }}">{{ email }}</a></p>
+      <p><a href="{{ gruppo }}/consorzio/contatti/">{{ 'Contatti Consorzio'|t }}</a><br>
+        <a href="{{ gruppo }}/its/contatti/">{{ 'Contatti ITS'|t }}</a><br>
+        <a href="{{ gruppo }}/one/contatti/">{{ 'Contatti ONE'|t }}</a></p>
+    </section>
+    <section class="footer__col" aria-labelledby="footer-privacy">
+      <h2 id="footer-privacy">{{ 'Privacy'|t }}</h2>
+      <p><a href="{{ footer_pages.privacy }}">Privacy Policy</a><br>
+        <a href="{{ footer_pages.cookie }}">Cookie Policy</a></p>
+      <p class="footer__small">{{ 'Per esercitare i tuoi diritti sui dati personali scrivi a'|t }} <a href="mailto:{{ email }}">{{ email }}</a>.</p>
+    </section>
+    <section class="footer__col" aria-labelledby="footer-giornale">
+      {% if footer_languages|length > 1 %}
+        <h2>{{ 'Lingua'|t }} / Language</h2>
+        <details class="footer__langs">
+          <summary><span aria-hidden="true">🌐</span> {{ 'Scegli la lingua'|t }} / Choose language</summary>
+          <ul>
+            {% for lingua in footer_languages %}
+              <li><a href="{{ lingua.url }}" hreflang="{{ lingua.langcode }}" lang="{{ lingua.langcode }}"{% if lingua.active %} aria-current="true"{% endif %}>{{ lingua.title }}</a></li>
+            {% endfor %}
+          </ul>
+        </details>
+      {% endif %}
+      <h2 id="footer-giornale"{% if footer_languages|length > 1 %} class="footer__h2-spaced"{% endif %}>Il Torrente</h2>
+      <p class="footer__links">
+        <a href="{{ front_page }}">{{ 'Home del giornale'|t }}</a>
+        {% for sezione in footer_sections %}
+          <a href="{{ sezione.url }}">{{ sezione.title }}</a>
+        {% endfor %}
+        <a href="{{ footer_pages.about }}">{{ 'Chi siamo – Redazione'|t }}</a>
+      </p>
+    </section>
   </div>
+  {% if page.footer %}<div class="wrap footer__region">{{ page.footer }}</div>{% endif %}
+  <p class="footer__copy">© {{ 'now'|date('Y') }} {{ editore }} · Via Valenti 6/D, 43122 Parma · {{ 'Tutti i diritti riservati'|t }}</p>
 </footer>
