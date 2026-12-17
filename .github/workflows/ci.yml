@@ -99,13 +99,17 @@ jobs:
           for t in $temi; do
             $DR php:eval "\\Drupal::configFactory()->getEditable('system.theme')->set('default', '$t')->save();"
           done
+          # Come sul sito: la home è quella del modulo portale (in Drupal 12 "/" di base è riservata agli amministratori).
+          if echo " $moduli " | grep -q " torrente_portale "; then
+            $DR php:eval "\\Drupal::configFactory()->getEditable('system.site')->set('page.front', '/home')->save();"
+          fi
           $DR cache:rebuild
       - name: Il sito risponde senza errori PHP
         working-directory: ${{ env.SITO }}
         run: |
           (cd web && php -S 127.0.0.1:8888 .ht.router.php > "$RUNNER_TEMP/server.log" 2>&1 &)
           sleep 3
-          for pagina in / /user/login /node; do
+          for pagina in / /home /user/login /node; do
             codice=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8888$pagina")
             echo "$pagina -> HTTP $codice"
             if [ "$codice" != 200 ]; then
