@@ -45,3 +45,85 @@ jobs:
         uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Blocca il merge se versioni o dipendenze non sono allineate (vedi scripts/verifica-compatibilita.sh).
+  compatibilita:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.6'
+          coverage: none
+      - name: Versioni e dipendenze compatibili
+        run: bash scripts/verifica-compatibilita.sh
+      - name: Requisiti di piattaforma delle dipendenze
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress --no-scripts
+          composer check-platform-reqs --no-interaction
+
+  # Installa davvero moduli e tema su un Drupal 12 pulito, come quello sul Mac e in WSL.
+  drupal-12:
+    runs-on: ubuntu-latest
+    env:
+      SITO: ${{ github.workspace }}/../drupal-ci
+      DR: vendor/bin/dr  # CLI di Drupal 12 (con Drush 15 sostituisce "drush")
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.6'
+          extensions: mbstring, intl, pdo_sqlite, sqlite3, gd, zip
+          coverage: none
+      - name: Drupal 12 pulito con le stesse dipendenze del sito
+        run: |
+          composer create-project drupal/recommended-project:^12 "$SITO" --no-interaction --no-progress
+          cd "$SITO"
+          composer config minimum-stability dev
+          composer config prefer-stable true
+          composer require --no-interaction --no-progress -W drush/drush:^15@rc drupal/migrate_plus:^6 drupal/migrate_tools:^6.1
+      - name: Installa il sito (comando install di Drupal 12, database SQLite)
+        working-directory: ${{ env.SITO }}
+        run: $DR install standard --password=ci-solo-test --site-name=CI
+      - name: Abilita moduli e tema del repository
+        run: |
+          mkdir -p "$SITO/web/modules/custom" "$SITO/web/themes/custom"
+          moduli=$(php scripts/drupal-ci-estensioni.php 12 module)
+          temi=$(php scripts/drupal-ci-estensioni.php 12 theme)
+          for m in $moduli; do cp -r "drupal/$m" "$SITO/web/modules/custom/"; done
+          for t in $temi; do cp -r "drupal/$t" "$SITO/web/themes/custom/"; done
+          cd "$SITO"
+          # Drupal 12 installa moduli e temi con due comandi separati.
+          [ -z "$moduli" ] || $DR ex:install --yes "$(echo $moduli | tr ' ' ',')"
+          [ -z "$temi" ] || $DR ex:install --yes "$(echo $temi | tr ' ' ',')"
+          for t in $temi; do
+            $DR php:eval "\\Drupal::configFactory()->getEditable('system.theme')->set('default', '$t')->save();"
+          done
+          # Come sul sito: la home è quella del modulo portale (in Drupal 12 "/" di base è riservata agli amministratori).
+          if grep -qx torrente_portale <<< "$moduli"; then
+            $DR php:eval "\\Drupal::configFactory()->getEditable('system.site')->set('page.front', '/home')->save();"
+          fi
+          $DR cache:rebuild
+      - name: Il sito risponde senza errori PHP
+        working-directory: ${{ env.SITO }}
+        run: |
+          (cd web && php -S 127.0.0.1:8888 .ht.router.php > "$RUNNER_TEMP/server.log" 2>&1 &)
+          sleep 3
+          # Un articolo di prova, per controllare anche i template del tema (Drupal 12 pulito non ha tipi di contenuto).
+          $DR php:eval "if (!\\Drupal\\node\\Entity\\NodeType::load('article')) { \\Drupal\\node\\Entity\\NodeType::create(['type' => 'article', 'name' => 'Articolo'])->save(); } \\Drupal\\node\\Entity\\Node::create(['type' => 'article', 'title' => 'Articolo di prova', 'status' => 1])->save();"
+          for pagina in / /home /user/login /node/1; do
+            codice=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8888$pagina")
+            echo "$pagina -> HTTP $codice"
+            if [ "$codice" != 200 ]; then
+              curl -s "http://127.0.0.1:8888$pagina" | grep -oE '<title>[^<]*|<h1[^>]*>[^<]*' | head -5
+              $DR watchdog:show --count=15 || true
+              $DR php:eval "var_dump(\\Drupal\\user\\Entity\\Role::load('anonymous')->getPermissions());" || true
+              exit 1
+            fi
+          done
+          errori=$($DR php:eval "echo \\Drupal::database()->query('SELECT COUNT(*) FROM {watchdog} WHERE severity <= 3')->fetchField();")
+          echo "Errori nel log di Drupal: $errori"
+          if [ "$errori" != "0" ]; then
+            $DR watchdog:show --severity=Error --count=20
+            exit 1
+          fi
