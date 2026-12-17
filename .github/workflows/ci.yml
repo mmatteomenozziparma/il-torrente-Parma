@@ -109,7 +109,9 @@ jobs:
         run: |
           (cd web && php -S 127.0.0.1:8888 .ht.router.php > "$RUNNER_TEMP/server.log" 2>&1 &)
           sleep 3
-          for pagina in / /home /user/login /node; do
+          # Un articolo di prova, per controllare anche i template del tema.
+          $DR php:eval "\\Drupal\\node\\Entity\\Node::create(['type' => \\Drupal\\node\\Entity\\NodeType::load('article') ? 'article' : 'page', 'title' => 'Articolo di prova', 'status' => 1])->save();"
+          for pagina in / /home /user/login /node/1; do
             codice=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8888$pagina")
             echo "$pagina -> HTTP $codice"
             if [ "$codice" != 200 ]; then
