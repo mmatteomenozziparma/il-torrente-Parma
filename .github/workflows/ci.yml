@@ -67,7 +67,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       SITO: ${{ github.workspace }}/../drupal-ci
-      DR: vendor/bin/dr  # Drush 15 si chiama "dr"
+      DR: vendor/bin/dr  # CLI di Drupal 12 (con Drush 15 sostituisce "drush")
     steps:
       - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
@@ -82,9 +82,9 @@ jobs:
           composer config minimum-stability dev
           composer config prefer-stable true
           composer require --no-interaction --no-progress -W drush/drush:^15@rc drupal/migrate_plus:^6 drupal/migrate_tools:^6.1
-      - name: Installa il sito
+      - name: Installa il sito (comando install di Drupal 12, database SQLite)
         working-directory: ${{ env.SITO }}
-        run: $DR site:install standard --db-url=sqlite://sites/default/files/.ht.sqlite --account-pass=ci-solo-test --yes
+        run: $DR install standard --password=ci-solo-test --site-name=CI
       - name: Abilita moduli e tema del repository
         run: |
           mkdir -p "$SITO/web/modules/custom" "$SITO/web/themes/custom"
@@ -93,10 +93,10 @@ jobs:
           for m in $moduli; do cp -r "drupal/$m" "$SITO/web/modules/custom/"; done
           for t in $temi; do cp -r "drupal/$t" "$SITO/web/themes/custom/"; done
           cd "$SITO"
-          [ -z "$moduli" ] || $DR pm:install --yes $moduli
+          estensioni=$(echo $moduli $temi | tr ' ' ',')
+          [ -z "$estensioni" ] || $DR ex:install --yes "$estensioni"
           for t in $temi; do
-            $DR theme:install --yes "$t"
-            $DR config:set --yes system.theme default "$t"
+            $DR php:eval "\\Drupal::configFactory()->getEditable('system.theme')->set('default', '$t')->save();"
           done
           $DR cache:rebuild
       - name: Il sito risponde senza errori PHP
@@ -109,9 +109,9 @@ jobs:
             echo "$pagina -> HTTP $codice"
             [ "$codice" = 200 ] || { cat "$RUNNER_TEMP/server.log"; exit 1; }
           done
-          errori=$($DR sql:query "SELECT COUNT(*) FROM watchdog WHERE severity <= 3")
+          errori=$($DR php:eval "echo \\Drupal::database()->query('SELECT COUNT(*) FROM {watchdog} WHERE severity <= 3')->fetchField();")
+          echo "Errori nel log di Drupal: $errori"
           if [ "$errori" != "0" ]; then
             $DR watchdog:show --severity=Error --count=20
             exit 1
           fi
-
