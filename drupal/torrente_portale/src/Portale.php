@@ -43,7 +43,11 @@ final class Portale {
     $query->sort('created', 'DESC')->sort('nid', 'DESC');
     $nodes = \Drupal::entityTypeManager()->getStorage('node')->loadMultiple($query->execute());
     $repository = \Drupal::service('entity.repository');
-    return array_values(array_map(fn ($node) => $repository->getTranslationFromContext($node), $nodes));
+    // Una traduzione non ancora pubblicata non si mostra: al suo posto l'originale.
+    return array_values(array_map(function (NodeInterface $node) use ($repository) {
+      $translation = $repository->getTranslationFromContext($node);
+      return $translation->isPublished() && $translation->access('view') ? $translation : $node;
+    }, $nodes));
   }
 
   /**

@@ -7,7 +7,7 @@
   {{ title_suffix }}
   <div class="article__meta">
     {% for item in node.field_category %}
-      {% if item.entity %}<a href="{{ path('entity.taxonomy_term.canonical', {'taxonomy_term': item.target_id}) }}">{{ item.entity.label }}</a>{% endif %}
+      {% if item.entity and item.entity.isPublished %}<a href="{{ path('entity.taxonomy_term.canonical', {'taxonomy_term': item.target_id}) }}">{{ item.entity.label }}</a>{% endif %}
     {% endfor %}
     <span class="article__byline">{{ byline }}</span>
     <time datetime="{{ node.createdtime|date('c') }}">{{ node.createdtime|format_date('custom', 'd/m/Y H:i') }}</time>

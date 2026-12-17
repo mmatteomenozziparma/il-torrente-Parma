@@ -31,6 +31,7 @@ use Drupal\Core\Recipe\RecipeRunner;
 use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\file\Entity\File;
+use Drupal\filter\Entity\FilterFormat;
 use Drupal\language\Entity\ConfigurableLanguage;
 use Drupal\language\Entity\ContentLanguageSettings;
 use Drupal\media\Entity\Media;
@@ -99,6 +100,11 @@ if (!$admin) {
 \Drupal::service('account_switcher')->switchTo($admin);
 
 say('Drupal ' . \Drupal::VERSION . ' trovato in ' . $webroot);
+if ($warning = core_security_warning(\Drupal::VERSION)) {
+  say('');
+  say('ATTENZIONE SICUREZZA: ' . $warning);
+  say('');
+}
 
 // --- 1. Moduli --------------------------------------------------------------
 
@@ -165,7 +171,16 @@ foreach (['basic_html_format_editor' => 'basic_html', 'full_html_format_editor' 
     say("Creato il formato $format");
   }
 }
-say('Pronti');
+// Gli articoli con tabelle, citazioni o note in piccolo non stanno in Basic HTML.
+// Invece di Full HTML (che lascia passare tutto, anche <script>) usano un formato
+// con una lista chiusa di tag: quelli che servono e nient'altro.
+$allowed = '<p class> <br> <em> <strong> <small> <cite> <blockquote> <ul> <ol> <li> <h2 id> <h3 id> <h4 id> <a href hreflang> <hr> <figure> <figcaption> <table> <thead> <tbody> <tr> <th> <td>';
+$torrenteHtml = FilterFormat::load('torrente_html') ?: FilterFormat::create(['format' => 'torrente_html', 'name' => 'Il Torrente HTML', 'weight' => 5]);
+$torrenteHtml->setFilterConfig('filter_html', ['status' => TRUE, 'weight' => -10, 'settings' => ['allowed_html' => $allowed, 'filter_html_help' => FALSE, 'filter_html_nofollow' => FALSE]]);
+$torrenteHtml->setFilterConfig('filter_url', ['status' => TRUE, 'weight' => 0, 'settings' => ['filter_url_length' => 72]]);
+$torrenteHtml->setFilterConfig('filter_htmlcorrector', ['status' => TRUE, 'weight' => 10]);
+$torrenteHtml->save();
+say('Pronti (Basic HTML e Il Torrente HTML; Full HTML non serve)');
 
 // --- 4. Tipi di media -------------------------------------------------------
 
@@ -573,10 +588,36 @@ function sections(string $file): array {
 }
 
 /**
- * Basic HTML quando basta, Full HTML per tabelle e altri tag che Basic HTML toglierebbe.
+ * Basic HTML quando basta, Il Torrente HTML per tabelle e altri tag che Basic HTML toglierebbe.
+ *
+ * Mai Full HTML: non filtra nulla, quindi un testo con <script> o onclick= finirebbe
+ * così com'è nella pagina.
  */
 function text_format(string $html): string {
-  return preg_match('~<(table|small|hr|figure|h1|div|span|iframe|img)\b~i', $html) ? 'full_html' : 'basic_html';
+  return preg_match('~<(table|small|hr|figure)\b~i', $html) ? 'torrente_html' : 'basic_html';
+}
+
+/**
+ * Avviso se questa versione di Drupal ha falle di sicurezza note e già sfruttate.
+ *
+ * SA-CORE-2026-017 (esecuzione di codice) e SA-CORE-2026-019 (accesso
+ * all'installer, sfruttata attivamente): corrette in 10.6.23, 11.3.23, 11.4.14
+ * e 12.0.0-rc1. Le versioni più vecchie di 10.6 e 11.3 non ricevono più correzioni.
+ */
+function core_security_warning(string $version): ?string {
+  $fixed = ['10.6' => '10.6.23', '11.3' => '11.3.23', '11.4' => '11.4.14', '12.0' => '12.0.0-rc1'];
+  $branch = implode('.', array_slice(explode('.', $version), 0, 2));
+  if (isset($fixed[$branch])) {
+    if (version_compare($version, $fixed[$branch], '>=')) {
+      return NULL;
+    }
+    return "Drupal $version ha falle gravi già sfruttate dagli attacchi (SA-CORE-2026-017 e 019). Aggiorna ad almeno {$fixed[$branch]} con: ddev composer update 'drupal/core*' -W, poi apri /update.php nel browser.";
+  }
+  if (version_compare($version, '11.5', '>=')) {
+    // 11.5 e 12.1 o successive sono uscite dopo le correzioni.
+    return NULL;
+  }
+  return "Drupal $version non riceve più aggiornamenti di sicurezza. Passa a Drupal 11.4 o 12.";
 }
 
 /**

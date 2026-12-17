@@ -30,6 +30,8 @@ use Drupal\migrate\Row;
  */
 class TorrenteFileImport extends ProcessPluginBase
 {
+    private const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'pdf', 'mp4'];
+
     public function transform($value, MigrateExecutableInterface $migrate_executable, Row $row, $destination_property)
     {
         if (! is_string($value) || $value === '') {
@@ -38,6 +40,13 @@ class TorrenteFileImport extends ProcessPluginBase
 
         $dir = rtrim($this->configuration['destination'] ?? 'public://torrente/', '/').'/';
         $name = rawurldecode(basename((string) parse_url($value, PHP_URL_PATH)));
+
+        // Solo immagini, PDF e video: mai .php, .htaccess o file senza estensione,
+        // anche se la sorgente (l'export o l'API) venisse manomessa.
+        $extension = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+        if (! in_array($extension, self::ALLOWED_EXTENSIONS, true) || ! preg_match('/^[\w.\- ]+$/u', $name)) {
+            throw new MigrateException("Tipo o nome di file non ammesso: $value");
+        }
         $uri = $dir.$name;
 
         $existing = \Drupal::entityTypeManager()->getStorage('file')->loadByProperties(['uri' => $uri]);
@@ -57,6 +66,11 @@ class TorrenteFileImport extends ProcessPluginBase
             }
             $uri = $fs->saveData($data, $uri, FileExists::Replace);
         } else {
+            // Niente percorsi del server (es. ../settings.php): solo file dentro
+            // le cartelle di Drupal private:// o public://.
+            if (! preg_match('#^(private|public)://#', $value) || str_contains($value, '..')) {
+                throw new MigrateException("Sorgente non ammessa: $value");
+            }
             if (! is_readable($value)) {
                 throw new MigrateException("File non trovato: $value");
             }
