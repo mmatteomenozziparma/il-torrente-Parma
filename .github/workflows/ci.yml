@@ -93,8 +93,9 @@ jobs:
           for m in $moduli; do cp -r "drupal/$m" "$SITO/web/modules/custom/"; done
           for t in $temi; do cp -r "drupal/$t" "$SITO/web/themes/custom/"; done
           cd "$SITO"
-          estensioni=$(echo $moduli $temi | tr ' ' ',')
-          [ -z "$estensioni" ] || $DR ex:install --yes "$estensioni"
+          # Drupal 12 installa moduli e temi con due comandi separati.
+          [ -z "$moduli" ] || $DR ex:install --yes "$(echo $moduli | tr ' ' ',')"
+          [ -z "$temi" ] || $DR ex:install --yes "$(echo $temi | tr ' ' ',')"
           for t in $temi; do
             $DR php:eval "\\Drupal::configFactory()->getEditable('system.theme')->set('default', '$t')->save();"
           done
