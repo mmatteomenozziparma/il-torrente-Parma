@@ -100,7 +100,7 @@ jobs:
             $DR php:eval "\\Drupal::configFactory()->getEditable('system.theme')->set('default', '$t')->save();"
           done
           # Come sul sito: la home è quella del modulo portale (in Drupal 12 "/" di base è riservata agli amministratori).
-          if echo " $moduli " | grep -q " torrente_portale "; then
+          if grep -qx torrente_portale <<< "$moduli"; then
             $DR php:eval "\\Drupal::configFactory()->getEditable('system.site')->set('page.front', '/home')->save();"
           fi
           $DR cache:rebuild
